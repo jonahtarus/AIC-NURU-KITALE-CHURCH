@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MINISTRIES_DATA, CELL_GROUPS_DATA } from '../data/churchData';
 import { Ministry } from '../types';
 
 export const MinistriesPage: React.FC = () => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   const [selectedMinistry, setSelectedMinistry] = useState<Ministry | null>(null);
   const [joinModalOpen, setJoinModalOpen] = useState(false);
   const [targetName, setTargetName] = useState('');

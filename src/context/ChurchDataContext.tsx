@@ -35,7 +35,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   whatsapp: CHURCH_INFO.whatsapp,
   email: CHURCH_INFO.email,
   address: CHURCH_INFO.location,
-  sundayServices: 'Sunday 8:00 AM (English Service) • 10:30 AM (Kiswahili Service)'
+  sundayServices: 'Sunday 8:00 AM (English Service) • 10:30 AM (Kiswahili Service)',
+  liveVideoId: 'lgy7cLRN1mw'
 };
 
 // Default initial announcements
@@ -127,43 +128,55 @@ export const DEFAULT_CONTENT_ITEMS: ContentItem[] = [
   }
 ];
 
-// Default initial leadership team members
+// Default initial leadership team members - Lead by Bishop Dr. Benjamin Tarus
 export const DEFAULT_TEAM_MEMBERS: TeamMemberItem[] = [
   {
     id: 'team-1',
-    name: 'Rev. John Kibet',
-    role: 'Senior Pastor • Ordained',
-    bio: 'Shepherding God\'s flock with the radiant light of Christ, sound doctrine, and compassionate love. Leading pastoral ministry, theological training, and community leadership in Kitale.',
-    photoUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBlkv5WbY37g-knPmVY4b07xIrqXzy1SlbVK2kpTR2IwVeeJOrMbZFkTQD8eQGT1CcwcYE7dCEqotSD0_-C17W9liX2D__ayJmmOuuapbPwvUky3rM-qwkHIbiMkgugXzZcnDR9MSQcms00SUuyiNq_w1bTi47pzkmw5FffIREtCInLGaL8-j-m6nKXUfUTTaX4DPLXEVv8WIBXS6xj6Tx6ShRTfsQgALRaGI5p8h0',
+    name: 'Bishop Dr. Benjamin Tarus',
+    role: 'Area Bishop • Kitale Area (AIC Kenya)',
+    bio: 'Presiding Area Bishop providing spiritual oversight, theological fidelity, episcopal governance, and apostolic leadership across the Africa Inland Church Kitale Area. Dedicated to raising Christ-centered leaders, upholding sound doctrine, and fostering regional spiritual awakening.',
+    photoUrl: '/assets/aistudio/f8657e71-284d-4360-8034-af4803bec869_9c43e0e9.jpg',
     order: 1
   },
   {
     id: 'team-2',
-    name: 'Pastor Grace Chebet',
-    role: 'Associate Pastor • Family & Counseling',
-    bio: 'Passionate about women\'s empowerment, youth discipleship, marriage restoration, and family counseling in Christ across all Nuru families.',
-    photoUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCocb3X237TsAjyqLiOJPro-IvIqjkTyNgO-GSprH5KNV2Jpb3rNw2X9Ht7S6PNSFNPL2BkEnUiOh4Fezm-oB9mIrMPsCI5sKihvPegDWLWSWA8SVxZ3knHgll-_YW5yeH9O0Bl7_BP36MDf3zqNZGEaoIj4u_8aFtqYAvBoH9XenOUuV3i0o8Hjri9nUz8uMe6m63rmeDRSvUz4NjeqCV6nKPRb0zkWp1mhdD3KVM',
+    name: 'Rev. Harrison Kimani',
+    role: 'Senior Pastor • Resident Minister',
+    bio: 'Resident Senior Pastor leading pastoral ministry, Sunday pulpit ministrations, discipleship classes, and congregational pastoral care at AIC Nuru Kitale Cathedral.',
+    photoUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=600',
     order: 2
   },
   {
     id: 'team-3',
-    name: 'Pastor David Wafula',
-    role: 'Youth Pastor • Young Adults',
-    bio: 'Equipping the next generation of Christian leaders to stand firm as lights in this generation through high school, campus, and career fellowship.',
-    photoUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBaJPKfPXvAVoKFT25AdXJ9QODrzhO0NkzmXBqUPElMNNQAgNb_my86iGTibvk4BtBp0XMaqYjQiMBEQ-MnGjKxxQo91JSSnWBMFAS9393PVjEZixArPZUxhN4Zd2D43jx89zqs_EQpRmBvW3FmzttueKHTaAnRaeb29msQ6YA4aP1u-ppABstOoZBL7enKeBmOKwmGgyyiniIpT9HGWaQqCPPTI-Asy5kSxSVyD0w',
+    name: 'Rev. Samuel Moso',
+    role: 'Associate Pastor • Expository Teaching & Counseling',
+    bio: 'Shepherding Christian education, marriage and family enrichment, pre-marital counseling, and cell group discipleship across our church community.',
+    photoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=600',
     order: 3
   },
   {
     id: 'team-4',
-    name: 'Elder Samuel Omondi',
-    role: 'Session Clerk • Church Administrator',
-    bio: 'Ensuring faithful stewardship, order, and compassionate communal care across all Nuru ministries, accounts governance, and church administration.',
-    photoUrl:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCdzmV-M5pGCK1FiISOKzkcbc4pvBfmYsC2BcnQdpVr1T7ZKo2dSxaa3wFS_f6ob5HRlJ6lhkgkGXj0lmbaUW9hvZTGlJkfBFzuQ50HkVylJ1joR0wB6sbxiZMwpHaOP2dP433BuMNPw5Y3uDt8XbDQg5tUyoez2ebTcDd3lQa1Vz3gyjB_xHrnfN9euA01yjS6w6dIjrllNqlZ8dNm8mpDHHW60Xz9rTyaokPebF4',
+    name: 'Rev. Ezekiel Ndung\'u',
+    role: 'Associate Pastor • Pastoral Care & Missions',
+    bio: 'Directing community outreach, hospital visitations, evangelistic missions, and benevolent pastoral care throughout the greater Kitale region.',
+    photoUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=600',
     order: 4
+  },
+  {
+    id: 'team-5',
+    name: 'Pastor Nathan Rotich',
+    role: 'Youth & Young Adults Pastor',
+    bio: 'Equipping teenagers, university students, and young professionals through energetic youth fellowship, campus outreaches, and sports ministries.',
+    photoUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=600',
+    order: 5
+  },
+  {
+    id: 'team-6',
+    name: 'Elder Kipchumba Kogo',
+    role: 'Session Clerk • Church Administrator',
+    bio: 'Stewarding church council administration, financial governance, Sunday protocol, and sanctuary infrastructural development.',
+    photoUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=600',
+    order: 6
   }
 ];
 
@@ -202,15 +215,22 @@ export const ChurchDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   // Auth observer
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      if (user && isApprovedAdmin(user.email)) {
-        setIsAdmin(true);
-      } else {
-        setIsAdmin(false);
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (user) => {
+        setCurrentUser(user);
+        if (user && isApprovedAdmin(user.email)) {
+          setIsAdmin(true);
+        } else {
+          setIsAdmin(false);
+        }
+        setAuthLoading(false);
+      },
+      (error) => {
+        console.warn('Auth observer notice:', error);
+        setAuthLoading(false);
       }
-      setAuthLoading(false);
-    });
+    );
     return () => unsubscribe();
   }, []);
 
@@ -244,6 +264,14 @@ export const ChurchDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             data.email = 'jonahtarus20@gmail.com';
           }
           data.whatsapp = '+254 718 016 491';
+          if (
+            !data.liveVideoId ||
+            data.liveVideoId === 'eX2q_Go0_Z8' ||
+            data.liveVideoId === '6uz_fV-1lF4' ||
+            data.liveVideoId === 'etQ-dmIfBQU'
+          ) {
+            data.liveVideoId = 'lgy7cLRN1mw';
+          }
           setSiteSettings((prev) => ({
             ...prev,
             ...data
@@ -298,14 +326,25 @@ export const ChurchDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         if (!snapshot.empty) {
           const items: TeamMemberItem[] = [];
           snapshot.forEach((docSnap) => {
-            items.push(docSnap.data() as TeamMemberItem);
+            const data = docSnap.data() as TeamMemberItem;
+            if (data.id === 'team-1' || data.name === 'Rev. John Kibet') {
+              items.push(DEFAULT_TEAM_MEMBERS[0]);
+            } else {
+              items.push(data);
+            }
           });
+          if (!items.some((m) => m.name.includes('Benjamin Tarus'))) {
+            items.unshift(DEFAULT_TEAM_MEMBERS[0]);
+          }
           items.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
           setTeamMembers(items);
+        } else {
+          setTeamMembers(DEFAULT_TEAM_MEMBERS);
         }
       },
       (error) => {
         console.warn('Team members snapshot notice:', error.message);
+        setTeamMembers(DEFAULT_TEAM_MEMBERS);
       }
     );
 
@@ -430,8 +469,13 @@ export const ChurchDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const signOutAdmin = async () => {
-    await signOut(auth);
-    setIsAdmin(false);
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.warn('Sign out notice:', error);
+    } finally {
+      setIsAdmin(false);
+    }
   };
 
   return (

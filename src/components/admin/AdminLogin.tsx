@@ -114,8 +114,12 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccess, onExitAdmin }
         {/* Brand Card */}
         <div className="bg-[#ffffff] rounded-2xl shadow-2xl p-8 border border-white/10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#00162c] text-[#ffdea9] mb-2 shadow">
-              <span className="material-symbols-outlined text-3xl">church</span>
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white p-2 mb-2 shadow-md border border-slate-200 overflow-hidden">
+              <img
+                src="/assets/aistudio/download_33fcc604.png"
+                alt="AIC Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             <h1 className="font-serif text-2xl font-bold text-[#00162c]">
               AIC Nuru Kitale

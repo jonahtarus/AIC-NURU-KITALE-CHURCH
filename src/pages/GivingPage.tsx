@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { GIVING_DESIGNATIONS, PRESET_AMOUNTS, CHURCH_INFO } from '../data/churchData';
 
 interface GivingPageProps {
@@ -7,6 +7,10 @@ interface GivingPageProps {
 }
 
 export const GivingPage: React.FC<GivingPageProps> = ({ onOpenMpesaModal, onCopyText }) => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   const [selectedDesignation, setSelectedDesignation] = useState('TITHE');
   const [paybillChoice, setPaybillChoice] = useState<'247247' | 'TILL'>('247247');
   const [memberCustomName, setMemberCustomName] = useState('');

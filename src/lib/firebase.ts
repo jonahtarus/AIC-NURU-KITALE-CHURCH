@@ -73,10 +73,10 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
-// Validate Firestore connection on boot
+// Validate Firestore connection on boot using a publicly readable document
 export async function testConnection(): Promise<void> {
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDocFromServer(doc(db, 'site_settings', 'general'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       console.error('Please check your Firebase configuration.');
@@ -84,4 +84,4 @@ export async function testConnection(): Promise<void> {
   }
 }
 
-testConnection();
+void testConnection().catch(() => {});

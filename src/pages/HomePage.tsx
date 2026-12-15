@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavigationTab, Sermon, ChurchEvent } from '../types';
 import { SERMONS_DATA, EVENTS_DATA, MINISTRIES_DATA, CHURCH_INFO, CHOIR_VIDEOS } from '../data/churchData';
 import { useChurchData } from '../context/ChurchDataContext';
+import { YouTubeLivePlayer } from '../components/YouTubeLivePlayer';
 
 interface HomePageProps {
   onNavigate: (tab: NavigationTab) => void;
@@ -10,6 +11,9 @@ interface HomePageProps {
   onRegisterEvent: (event: ChurchEvent) => void;
   onOpenGiving: () => void;
   onCopyText: (text: string, label: string) => void;
+  onOpenLiveService?: () => void;
+  isLive?: boolean;
+  liveSermon?: Sermon;
 }
 
 const PRAYER_CATEGORIES = [
@@ -31,11 +35,17 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenSermonVideo,
   onRegisterEvent,
   onOpenGiving,
-  onCopyText
+  onCopyText,
+  onOpenLiveService,
+  isLive = false,
+  liveSermon
 }) => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   const { siteSettings, announcements, teamMembers } = useChurchData();
-  const featuredSermon = SERMONS_DATA[0];
-  const archiveSermons = SERMONS_DATA.slice(1, 4);
+  const featuredSermon = isLive && liveSermon ? liveSermon : SERMONS_DATA[0];
   const featuredChoir = CHOIR_VIDEOS[0];
 
   // Prayer form states
@@ -46,9 +56,6 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [prayerNeed, setPrayerNeed] = useState('');
   const [prayerSubmitted, setPrayerSubmitted] = useState(false);
   const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState('');
-
-  // Sermon filter state
-  const [sermonFilter, setSermonFilter] = useState('all');
 
   const handlePrayerSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,19 +143,48 @@ ${prayerNeed.trim()}`;
 
           {/* CTA Group */}
           <div className="flex flex-wrap items-center gap-4 mb-8">
+            {isLive ? (
+              <button
+                onClick={onOpenLiveService || (() => onOpenSermonVideo(featuredSermon))}
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-[0_8px_24px_rgba(220,38,38,0.4)] transition-all transform hover:-translate-y-0.5 cursor-pointer"
+              >
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-80"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                </span>
+                <span>Watch Live Stream Now</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => onOpenSermonVideo(featuredSermon)}
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-white text-[#061324] hover:bg-slate-100 font-bold text-sm shadow-lg transition-all transform hover:-translate-y-0.5 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">play_arrow</span>
+                <span>Watch Latest Sermon</span>
+              </button>
+            )}
+
+            {!isLive && onOpenLiveService && (
+              <button
+                onClick={onOpenLiveService}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-600/60 font-semibold text-sm transition-all cursor-pointer"
+              >
+                <span className="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span>Live Stream (Offline)</span>
+              </button>
+            )}
+
             <button
-              onClick={() => onOpenSermonVideo(featuredSermon)}
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#e5c158] to-[#d4af37] text-[#1c1400] font-bold text-sm shadow-[0_8px_24px_rgba(212,175,55,0.35)] hover:brightness-105 transition-all transform hover:-translate-y-0.5 cursor-pointer"
+              onClick={() => onNavigate('sermons')}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white font-semibold text-sm hover:bg-white/20 transition-all cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                play_circle
-              </span>
-              <span>Watch Latest Sermon</span>
+              <span className="material-symbols-outlined text-[18px]">smart_display</span>
+              <span>Sermon Archives</span>
             </button>
 
             <button
               onClick={() => onNavigate('plan-visit')}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white font-semibold text-sm hover:bg-white/20 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-amber-500/20 backdrop-blur-md border border-amber-400/40 text-amber-200 font-semibold text-sm hover:bg-amber-500/30 transition-all cursor-pointer"
             >
               <span>Plan Your Visit</span>
               <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -433,47 +469,78 @@ ${prayerNeed.trim()}`;
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {teamMembers.map((leader) => (
-              <div
-                key={leader.id}
-                className="card-shadow-frame rounded-2xl overflow-hidden flex flex-col group"
-              >
-                <div className="relative w-full h-72 overflow-hidden bg-slate-100">
-                  <img
-                    src={leader.photoUrl}
-                    alt={leader.name}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        'https://placehold.co/400x400/061324/ffffff?text=AIC+Pastor';
-                    }}
-                  />
-                  <div className="absolute bottom-3 left-3 bg-[#061324]/90 backdrop-blur-md px-3 py-1 rounded-md text-white text-[11px] font-semibold border border-amber-400/30">
-                    {leader.role}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {teamMembers.map((leader, idx) => {
+              const isBishop = idx === 0 || leader.name.includes('Benjamin Tarus');
+              return (
+                <div
+                  key={leader.id}
+                  className={`card-shadow-frame rounded-2xl overflow-hidden flex flex-col group transition-all duration-300 ${
+                    isBishop
+                      ? 'ring-2 ring-amber-400/70 shadow-lg bg-gradient-to-b from-amber-50/40 via-white to-white'
+                      : 'bg-white'
+                  }`}
+                >
+                  <div className="relative w-full h-80 overflow-hidden bg-slate-900">
+                    <img
+                      src={leader.photoUrl}
+                      alt={leader.name}
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = isBishop
+                          ? '/assets/aistudio/f8657e71-284d-4360-8034-af4803bec869_9c43e0e9.jpg'
+                          : 'https://placehold.co/400x400/061324/ffffff?text=AIC+Pastor';
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#061324]/85 via-transparent to-transparent"></div>
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                      <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider ${
+                        isBishop
+                          ? 'bg-[#e5c158] text-[#061324] shadow'
+                          : 'bg-[#061324]/90 backdrop-blur-md text-white border border-amber-400/30'
+                      }`}>
+                        {leader.role}
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                <div className="p-6 flex flex-col flex-1 justify-between">
-                  <div>
-                    <h3 className="font-sans text-base font-bold text-[#061324] mb-0.5">{leader.name}</h3>
-                    <p className="text-xs text-[#735c00] font-semibold mb-3">{leader.role}</p>
-                    <p className="text-xs text-on-surface-variant italic mb-4 leading-relaxed">
-                      “{leader.bio}”
-                    </p>
-                  </div>
-                  <div className="pt-3 flex items-center justify-between text-[11px] text-on-surface-variant border-t border-slate-100">
-                    <span>Trans-Nzoia Parish</span>
-                    <button
-                      onClick={() => onNavigate('contact')}
-                      className="text-[#061324] font-bold hover:text-[#735c00] transition-colors cursor-pointer"
-                    >
-                      Connect →
-                    </button>
+                  <div className="p-6 flex flex-col flex-1 justify-between">
+                    <div>
+                      {isBishop && (
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-[#735c00] bg-amber-100/80 px-2 py-0.5 rounded inline-block mb-1">
+                          Presiding Area Bishop
+                        </span>
+                      )}
+                      <h3 className="font-serif text-lg font-bold text-[#061324] mb-0.5">{leader.name}</h3>
+                      <p className="text-xs text-[#735c00] font-semibold mb-3">{leader.role}</p>
+                      <p className="text-xs text-on-surface-variant italic mb-4 leading-relaxed line-clamp-3">
+                        “{leader.bio}”
+                      </p>
+                    </div>
+                    <div className="pt-3 flex items-center justify-between text-[11px] text-on-surface-variant border-t border-slate-100">
+                      <span>{isBishop ? 'Kitale Area Oversight' : 'AIC Nuru Cathedral'}</span>
+                      <button
+                        onClick={() => onNavigate('about-us')}
+                        className="text-[#061324] font-bold hover:text-[#735c00] transition-colors cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <span>Full Profile</span>
+                        <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
+          </div>
+
+          <div className="mt-12 text-center">
+            <button
+              onClick={() => onNavigate('about-us')}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#061324] text-white text-xs font-bold hover:bg-[#0b1e36] transition-all shadow-md cursor-pointer"
+            >
+              <span>Explore AIC Nuru Story &amp; Complete Leadership</span>
+              <span className="material-symbols-outlined text-sm">church</span>
+            </button>
           </div>
         </div>
       </section>
@@ -744,187 +811,107 @@ ${prayerNeed.trim()}`;
       </section>
 
       {/* ========================================================= */}
-      {/* 8. SERMONS & MEDIA ARCHIVE                                */}
+      {/* 8. SERMONS & MEDIA ARCHIVE (FEATURED SPOTLIGHT ONLY)      */}
       {/* ========================================================= */}
-      <section className="bg-[#061324] text-white py-24 w-full relative overflow-hidden" id="sermons">
+      <section className="bg-[#061324] text-white py-20 w-full relative overflow-hidden border-b border-amber-400/20" id="sermons">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
         <div className="absolute bottom-0 left-10 w-80 h-80 rounded-full bg-amber-500/5 blur-3xl pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10 w-full">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-400/10 border border-amber-400/25 text-[#e5c158] text-[11px] font-bold uppercase tracking-widest mb-2">
-                <span className="material-symbols-outlined text-[15px]">wb_sunny</span>
-                <span>The Word Proclaimed</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/25 text-[#e5c158] text-[11px] font-bold uppercase tracking-wider mb-2">
+                <span className="material-symbols-outlined text-sm">wb_sunny</span>
+                <span>The Word Proclaimed • AIC Nuru Pulpit</span>
               </div>
-              <h2 className="font-serif text-3xl sm:text-4xl text-white tracking-tight mt-1 font-bold">
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white">
                 Sermons &amp; Media Archive
               </h2>
             </div>
-            <p className="text-sm text-slate-300 max-w-md mt-4 md:mt-0 font-light">
-              Listen to anointed exposition of Scripture. Stream live, download high-definition audio MP3s, or access weekly study guides.
-            </p>
+            <button
+              onClick={() => onNavigate('sermons')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#e5c158] text-[#1c1400] text-xs font-bold shadow-md hover:brightness-105 transition cursor-pointer mt-4 md:mt-0"
+            >
+              <span>Explore All Sermons &amp; Media Archive</span>
+              <span className="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
           </div>
 
-          {/* Featured Sermon Master Card */}
-          <div className="bg-[#0b1e36] border border-amber-400/20 rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] mb-16 grid grid-cols-1 lg:grid-cols-12">
-            {/* Video Preview Side */}
-            <div
-              onClick={() => onOpenSermonVideo(featuredSermon)}
-              className="lg:col-span-7 relative h-72 lg:h-auto min-h-[340px] overflow-hidden bg-slate-900 group cursor-pointer"
-            >
-              <img
-                src={featuredSermon.thumbnail}
-                alt={featuredSermon.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
-              />
-              <div className="absolute inset-0 bg-[#061324]/40 group-hover:bg-[#061324]/20 transition-colors flex items-center justify-center">
-                <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-[#d4af37] to-[#fce49e] text-[#1c1400] flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
-                  <span className="material-symbols-outlined text-[36px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    play_arrow
-                  </span>
-                </div>
-              </div>
-              <div className="absolute bottom-4 right-4 bg-[#061324]/90 backdrop-blur-md px-3 py-1 rounded-md text-amber-200 font-mono text-xs border border-amber-400/20">
-                {featuredSermon.duration || '52:14 HD'}
-              </div>
-              <div className="absolute top-4 left-4 bg-gradient-to-r from-amber-600 to-amber-500 px-3.5 py-1 rounded-full text-white text-[11px] uppercase font-bold tracking-wider flex items-center gap-1.5 shadow-md">
-                <span className="w-2 h-2 rounded-full bg-white animate-ping"></span>
-                <span>Featured Sermon</span>
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#061324]/80 border border-amber-400/20 p-6 md:p-8 rounded-3xl backdrop-blur-md">
+            <div className="lg:col-span-7 rounded-2xl overflow-hidden aspect-video bg-black shadow-2xl border border-white/10 relative">
+              {isLive ? (
+                <YouTubeLivePlayer
+                  videoId={featuredSermon.youtubeId || 'lgy7cLRN1mw'}
+                  title={featuredSermon.title}
+                  isLive={true}
+                  autoPlay={true}
+                  initialMuted={true}
+                  onOpenTheater={() => onOpenSermonVideo(featuredSermon)}
+                />
+              ) : (
+                <iframe
+                  title={featuredSermon.title}
+                  src={`https://www.youtube.com/embed/${featuredSermon.youtubeId || 'dU_f9IMMljs'}?rel=0`}
+                  width="100%"
+                  height="100%"
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              )}
             </div>
 
-            {/* Sermon Details Side */}
-            <div className="lg:col-span-5 p-8 lg:p-12 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2.5 py-1 rounded-md bg-amber-400/15 border border-amber-400/30 text-[#e5c158] text-[11px] font-bold uppercase">
-                    {featuredSermon.series || 'Series: Unshakeable Kingdom • Part 4'}
-                  </span>
-                </div>
-                <h3 className="font-serif text-2xl lg:text-3xl text-white font-bold mb-3 leading-snug">
-                  {featuredSermon.title}
-                </h3>
-                <p className="text-sm text-slate-300 leading-relaxed mb-6 font-light">
-                  {featuredSermon.description}
-                </p>
-
-                <div className="space-y-2.5 mb-8 text-slate-300 text-xs font-light">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#e5c158] text-[18px]">person</span>
-                    <span>
-                      Preacher: <strong className="text-white">{featuredSermon.speaker}</strong>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#e5c158] text-[18px]">menu_book</span>
-                    <span>
-                      Passage: <strong className="text-[#e5c158] font-mono">{featuredSermon.scripture}</strong>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#e5c158] text-[18px]">calendar_today</span>
-                    <span>
-                      Preached: <strong className="text-white">{featuredSermon.date}</strong>
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={() => onOpenSermonVideo(featuredSermon)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#e5c158] to-[#d4af37] text-[#1c1400] text-xs font-bold hover:brightness-105 transition-colors shadow-lg cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[18px]">smart_display</span>
-                  <span>Watch Video</span>
-                </button>
-                <button
-                  onClick={() => onPlaySermonAudio(featuredSermon)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[18px]">headphones</span>
-                  <span>Listen Audio (MP3)</span>
-                </button>
+            <div className="lg:col-span-5 space-y-4">
+              <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 ${
+                isLive
+                  ? 'bg-red-600 text-white animate-pulse'
+                  : 'bg-amber-400/15 text-[#e5c158]'
+              }`}>
+                {isLive ? (
+                  <>
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                    <span>🔴 Live Cathedral Altar Broadcast</span>
+                  </>
+                ) : (
+                  <span>Flagship Pulpit Message</span>
+                )}
+              </span>
+              <h3 className="font-serif text-2xl font-bold text-white leading-snug">
+                {featuredSermon.title}
+              </h3>
+              <p className="text-xs text-[#e5c158] font-semibold">
+                Preacher: {featuredSermon.speaker} • {featuredSermon.scripture}
+              </p>
+              <p className="text-xs text-slate-300 leading-relaxed font-light">
+                {featuredSermon.description}
+              </p>
+              <div className="pt-2 flex flex-wrap items-center gap-3">
+                {isLive ? (
+                  <button
+                    onClick={() => onOpenSermonVideo(featuredSermon)}
+                    className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition cursor-pointer inline-flex items-center gap-2 shadow-lg"
+                  >
+                    <span className="material-symbols-outlined text-lg">fullscreen</span>
+                    <span>Watch Fullscreen Live Stream</span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => onPlaySermonAudio(featuredSermon)}
+                    className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-base">headphones</span>
+                    <span>Listen Audio (MP3)</span>
+                  </button>
+                )}
                 <button
                   onClick={() => onNavigate('sermons')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white text-xs font-semibold transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  <span className="material-symbols-outlined text-[18px]">description</span>
-                  <span>Study Notes</span>
+                  <span className="material-symbols-outlined text-base">video_library</span>
+                  <span>View All Pulpit Videos</span>
                 </button>
               </div>
             </div>
-          </div>
-
-          {/* Sermon Filter Category Pills */}
-          <div className="flex flex-wrap gap-2 mb-8 items-center">
-            {['all', 'sunday', 'youth', 'midweek', 'kesha'].map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSermonFilter(cat)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer capitalize ${
-                  sermonFilter === cat
-                    ? 'bg-gradient-to-r from-[#d4af37] to-[#e5c158] text-[#1c1400] shadow-sm'
-                    : 'bg-[#0b1e36] border border-white/10 text-slate-300 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                {cat === 'all'
-                  ? 'All Messages'
-                  : cat === 'sunday'
-                  ? 'Sunday Services'
-                  : cat === 'youth'
-                  ? 'Youth Rallies'
-                  : cat === 'midweek'
-                  ? 'Midweek Bible Studies'
-                  : 'Nuru Kesha Nights'}
-              </button>
-            ))}
-          </div>
-
-          {/* Sermon Archive Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {archiveSermons.map((sermon) => (
-              <div
-                key={sermon.id}
-                className="bg-[#0b1e36] border border-slate-700/60 rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col group"
-              >
-                <div
-                  onClick={() => onOpenSermonVideo(sermon)}
-                  className="relative h-48 overflow-hidden bg-slate-900 cursor-pointer"
-                >
-                  <img
-                    src={sermon.thumbnail}
-                    alt={sermon.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute bottom-2 right-2 bg-[#061324]/80 backdrop-blur-md px-2 py-0.5 rounded text-[11px] font-mono text-amber-200">
-                    {sermon.duration}
-                  </div>
-                </div>
-
-                <div className="p-6 flex flex-col flex-1 justify-between">
-                  <div>
-                    <span className="text-[11px] text-[#e5c158] uppercase font-semibold">{sermon.scripture}</span>
-                    <h4 className="font-serif text-lg font-bold text-white mt-1 mb-2 leading-snug">
-                      {sermon.title}
-                    </h4>
-                    <p className="text-xs text-slate-300 mb-4 line-clamp-2 font-light">{sermon.description}</p>
-                  </div>
-
-                  <div className="pt-3 flex items-center justify-between text-xs text-slate-400 border-t border-slate-700/60">
-                    <span>{sermon.date}</span>
-                    <button
-                      onClick={() => onPlaySermonAudio(sermon)}
-                      className="flex items-center gap-1.5 text-[#e5c158] font-bold hover:underline cursor-pointer"
-                    >
-                      <span>Listen</span>
-                      <span className="material-symbols-outlined text-[16px]">play_circle</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
@@ -1212,107 +1199,19 @@ ${prayerNeed.trim()}`;
       </section>
 
       {/* ========================================================= */}
-      {/* 11. LOCATION, DIRECTIONS & PRAYER CONTACT                 */}
+      {/* 11. SEND A PRAYER REQUEST OR INQUIRY (SECOND LAST PART)  */}
       {/* ========================================================= */}
-      <section className="max-w-7xl mx-auto px-6 lg:px-12 py-24 w-full" id="visit">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Left Column: Location & Arrival Guide */}
-          <div className="lg:col-span-5 flex flex-col justify-between">
-            <div>
-              <span className="text-[11px] uppercase tracking-widest text-[#735c00] font-bold">Directions &amp; Campus</span>
-              <h2 className="font-serif text-3xl font-bold text-[#061324] tracking-tight mt-1 mb-6">Visit AIC Nuru Kitale</h2>
-              <p className="text-sm text-on-surface-variant mb-8 leading-relaxed font-light">
-                We are situated along the scenic Kitale corridor, easily accessible from Kitale Town CBD. Ample secured parking, paved compounds, and dedicated church protocol attendants are on hand every Sunday.
-              </p>
-
-              {/* Interactive Map */}
-              <div className="w-full h-64 rounded-2xl shadow-md mb-8 relative overflow-hidden group border border-slate-200">
-                <iframe
-                  title="AIC Nuru Kitale Map"
-                  src="https://maps.google.com/maps?q=Kitale,Kenya&t=&z=14&ie=UTF8&iwloc=&output=embed"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  loading="lazy"
-                  allowFullScreen
-                ></iframe>
-                <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-lg text-[#061324] text-[11px] font-semibold shadow-sm border border-slate-200">
-                  • AIC Nuru Cathedral Grounds • 8 min from Kitale CBD
-                </div>
-              </div>
-
-              {/* Transport Info */}
-              <div className="space-y-4 mb-8 text-xs">
-                <div className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-[#735c00] text-[22px] mt-0.5">directions_car</span>
-                  <div>
-                    <h4 className="font-bold text-[#061324]">By Private Vehicle</h4>
-                    <p className="text-on-surface-variant">Follow the highway from Kitale Town toward Nuru Cathedral signage. Secure inner church compound parking available.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-[#735c00] text-[22px] mt-0.5">directions_bus</span>
-                  <div>
-                    <h4 className="font-bold text-[#061324]">By Public Matatu / Boda Boda</h4>
-                    <p className="text-on-surface-variant">Board Matatus or Boda Bodas from Kitale Main Stage. Alight directly at the AIC Nuru Kitale Church Gate.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="material-symbols-outlined text-[#735c00] text-[22px] mt-0.5">perm_phone_msg</span>
-                  <div>
-                    <h4 className="font-bold text-[#061324]">Sunday Welcome Helpline</h4>
-                    <p className="text-on-surface-variant">
-                      Need guidance? Call Protocol Desk:{' '}
-                      <a className="text-[#061324] font-bold hover:underline" href="tel:+254718016491">
-                        +254 718 016 491
-                      </a>
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="w-8 h-8 rounded-full bg-[#25D366] flex items-center justify-center text-white shrink-0 mt-0.5 shadow-sm">
-                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.17c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 01-1.26-4.41c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 012.41 5.83c.02 4.54-3.68 8.26-8.22 8.26zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.55c.12.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.41.51.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.18-.47-.3z"/>
-                    </svg>
-                  </span>
-                  <div>
-                    <h4 className="font-bold text-[#061324]">WhatsApp Pastoral Line</h4>
-                    <p className="text-on-surface-variant text-xs mb-1.5">
-                      Confidential spiritual counsel, intercession &amp; prayer support:
-                    </p>
-                    <a
-                      className="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-bold hover:text-emerald-800 hover:underline"
-                      href={`https://wa.me/254718016491?text=${encodeURIComponent(
-                        'Greetings in the name of our Lord. I am contacting AIC Nuru Kitale to connect with the pastoral office.'
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span>Message Pastoral Care</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center gap-3">
-              <span className="material-symbols-outlined text-[#735c00] text-[24px]">verified</span>
-              <span className="text-xs text-[#061324]">
-                <strong>Karibu Welcome Team:</strong> We invite first-time guests to the Nuru Karibu Lounge after each service for refreshments and pastoral introductions.
-              </span>
-            </div>
+      <section className="bg-gradient-to-b from-slate-50 via-white to-slate-50 py-24 w-full border-t border-slate-200/70" id="contact-prayer">
+        <div className="max-w-4xl mx-auto px-6 lg:px-8 w-full">
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-3">
+            <span className="text-[11px] uppercase tracking-widest text-[#735c00] font-bold">Pastoral Care &amp; Intercession</span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#061324] tracking-tight">Send a Prayer Request or Inquiry</h2>
+            <p className="text-sm text-on-surface-variant font-light leading-relaxed">
+              Whether you need spiritual counsel, desire to join a home fellowship, or seek confidential intercession, our pastoral council and prayer partners at AIC Nuru Kitale stand with you in faith.
+            </p>
           </div>
 
-          {/* Right Column: Direct Connect & Prayer Form */}
-          <div className="lg:col-span-7 card-shadow-frame rounded-3xl p-8 sm:p-12 shadow-2xl" id="contact-prayer">
-            <div className="mb-8">
-              <span className="text-[11px] uppercase tracking-widest text-[#735c00] font-bold">Pastoral Care &amp; Contact</span>
-              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#061324] mt-1 mb-2">Send a Prayer Request or Inquiry</h3>
-              <p className="text-sm text-on-surface-variant font-light">
-                Whether you need spiritual counsel, desire to join a home fellowship, or seek intercession, our pastoral team at AIC Nuru is here for you.
-              </p>
-            </div>
-
+          <div className="card-shadow-frame rounded-3xl p-6 sm:p-10 md:p-12 shadow-2xl bg-white border border-slate-200/80">
             {prayerSubmitted ? (
               <div className="p-8 text-center bg-gradient-to-br from-emerald-50/80 via-white to-amber-50/50 rounded-2xl border border-emerald-300 shadow-md space-y-5 animate-fadeIn">
                 <div className="w-16 h-16 rounded-full bg-[#25D366] text-white flex items-center justify-center mx-auto shadow-lg">
@@ -1455,6 +1354,143 @@ ${prayerNeed.trim()}`;
                 </button>
               </form>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================= */}
+      {/* 12. LOCATION & DIRECTIONS (THE LAST PART ON HOMEPAGE)    */}
+      {/* ========================================================= */}
+      <section className="bg-gradient-to-b from-white to-slate-100 py-24 w-full border-t border-slate-200/70" id="visit">
+        <div className="max-w-7xl mx-auto px-6 lg:px-12 w-full">
+          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
+            <span className="text-[11px] uppercase tracking-widest text-[#735c00] font-bold">Directions &amp; Campus</span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#061324] tracking-tight">Visit AIC Nuru Kitale</h2>
+            <p className="text-sm text-on-surface-variant font-light leading-relaxed">
+              We are situated along the scenic Kitale corridor, easily accessible from Kitale Town CBD. Ample secured parking, paved compounds, and dedicated church protocol attendants are on hand every Sunday.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            {/* Left 7 Cols: Interactive Map with arrival guidance */}
+            <div className="lg:col-span-7 flex flex-col space-y-6">
+              <div className="w-full h-80 sm:h-96 rounded-2xl shadow-xl relative overflow-hidden group border border-slate-200">
+                <iframe
+                  title="AIC Nuru Kitale Map"
+                  src="https://maps.google.com/maps?q=AIC+Nuru+Kitale,+Kenya&t=&z=15&ie=UTF8&iwloc=B&output=embed"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  allowFullScreen
+                ></iframe>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=AIC+Nuru+Kitale+Kenya"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute top-3 right-3 bg-[#061324]/90 hover:bg-[#061324] text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-lg border border-amber-400/40 flex items-center gap-1.5 transition-all cursor-pointer z-10"
+                >
+                  <span className="material-symbols-outlined text-sm text-[#e5c158]">directions</span>
+                  <span>Get Directions in Google Maps</span>
+                  <span className="material-symbols-outlined text-xs">open_in_new</span>
+                </a>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=AIC+Nuru+Kitale+Kenya"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute bottom-4 left-4 right-4 sm:right-auto bg-[#061324]/90 hover:bg-[#061324] backdrop-blur-md px-4 py-2 rounded-xl text-white text-xs font-semibold shadow-lg border border-amber-400/30 flex items-center gap-2 group transition-all z-10 cursor-pointer"
+                  title="Click to view AIC Nuru Kitale on Google Maps"
+                >
+                  <span className="material-symbols-outlined text-[#e5c158] text-sm group-hover:scale-110 transition-transform">location_on</span>
+                  <span>AIC Nuru Kitale • Click to Navigate (8 min from CBD)</span>
+                  <span className="material-symbols-outlined text-xs text-amber-300">open_in_new</span>
+                </a>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-amber-50/90 border border-amber-200/80 flex items-center gap-4">
+                <div className="w-10 h-10 rounded-xl bg-amber-200/60 text-[#735c00] flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-2xl">verified</span>
+                </div>
+                <div className="text-xs text-[#061324] leading-relaxed">
+                  <strong className="block text-sm text-[#735c00] mb-0.5">Karibu Welcome Team</strong>
+                  First-time visitor? You are our honored guest. We invite you to the Nuru Karibu Lounge immediately after each service for tea, snacks, and pastoral introductions.
+                </div>
+              </div>
+            </div>
+
+            {/* Right 5 Cols: Transport Info & Sunday Protocol Helpline */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="card-shadow-frame rounded-2xl p-6 space-y-5 bg-white border border-slate-200/80">
+                <h3 className="font-serif text-lg font-bold text-[#061324] pb-3 border-b border-slate-100 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[#735c00]">commute</span>
+                  <span>How to Reach Us</span>
+                </h3>
+
+                <div className="space-y-4 text-xs">
+                  <div className="flex items-start gap-3">
+                    <span className="material-symbols-outlined text-[#735c00] text-[22px] mt-0.5">directions_car</span>
+                    <div>
+                      <h4 className="font-bold text-[#061324]">By Private Vehicle</h4>
+                      <p className="text-on-surface-variant leading-relaxed">Follow the highway from Kitale Town toward Nuru Cathedral signage. Free secured inner church parking available.</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <span className="material-symbols-outlined text-[#735c00] text-[22px] mt-0.5">directions_bus</span>
+                    <div>
+                      <h4 className="font-bold text-[#061324]">By Public Matatu / Boda Boda</h4>
+                      <p className="text-on-surface-variant leading-relaxed">Board Matatus or Boda Bodas from Kitale Main Stage. Alight directly at the AIC Nuru Kitale Church Gate.</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 pt-3 border-t border-slate-100">
+                    <span className="material-symbols-outlined text-[#735c00] text-[22px] mt-0.5">perm_phone_msg</span>
+                    <div>
+                      <h4 className="font-bold text-[#061324]">Sunday Welcome Helpline</h4>
+                      <p className="text-on-surface-variant mb-1">Need assistance on arrival? Call our Protocol Desk:</p>
+                      <a className="text-[#061324] font-bold hover:underline inline-flex items-center gap-1" href="tel:+254718016491">
+                        <span>+254 718 016 491</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3 pt-3 border-t border-slate-100">
+                    <span className="w-8 h-8 rounded-full bg-[#25D366] flex items-center justify-center text-white shrink-0 mt-0.5 shadow-sm">
+                      <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.17c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 01-1.26-4.41c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 012.41 5.83c.02 4.54-3.68 8.26-8.22 8.26zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.55c.12.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.41.51.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.18-.47-.3z"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <h4 className="font-bold text-[#061324]">WhatsApp Pastoral Line</h4>
+                      <p className="text-on-surface-variant text-xs mb-1.5 leading-relaxed">
+                        Confidential spiritual counsel &amp; pastoral connection:
+                      </p>
+                      <a
+                        className="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-bold hover:text-emerald-800 hover:underline"
+                        href={`https://wa.me/254718016491?text=${encodeURIComponent(
+                          'Greetings in the name of our Lord. I am contacting AIC Nuru Kitale to connect with the pastoral office.'
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>Message Pastoral Care</span>
+                        <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    onClick={() => onNavigate('plan-visit')}
+                    className="w-full py-3 rounded-xl bg-[#061324] hover:bg-[#0b1e36] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>Plan Your Sunday Visit</span>
+                    <span className="material-symbols-outlined text-sm">calendar_month</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -22,11 +22,12 @@ import { PlanVisitPage } from './pages/PlanVisitPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminDashboard } from './components/admin/AdminDashboard';
+import { LiveOfflineModal } from './components/LiveOfflineModal';
 import { ChurchDataProvider, useChurchData } from './context/ChurchDataContext';
-import { SERMONS_DATA } from './data/churchData';
+import { SERMONS_DATA, SUNDAY_LIVE_STREAM_SERMON, checkIsSundayServiceLive } from './data/churchData';
 
 function AppContent() {
-  const { currentUser, isAdmin, authLoading } = useChurchData();
+  const { currentUser, isAdmin, authLoading, siteSettings } = useChurchData();
   const [currentTab, setCurrentTab] = useState<NavigationTab>('home');
   const [activeAudioSermon, setActiveAudioSermon] = useState<Sermon | null>(null);
   const [activeVideoSermon, setActiveVideoSermon] = useState<Sermon | null>(null);
@@ -34,6 +35,58 @@ function AppContent() {
   const [mpesaModalOpen, setMpesaModalOpen] = useState(false);
   const [mpesaDesignation, setMpesaDesignation] = useState('TITHE');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isLiveActive, setIsLiveActive] = useState<boolean>(() => checkIsSundayServiceLive());
+  const [manualLiveOverride, setManualLiveOverride] = useState<boolean | null>(null);
+  const [detectedLiveVideoId, setDetectedLiveVideoId] = useState<string | null>(null);
+  const [detectedLiveTitle, setDetectedLiveTitle] = useState<string | null>(null);
+  const [detectedRecentStreams, setDetectedRecentStreams] = useState<
+    { videoId: string; title: string; published: string }[]
+  >([]);
+  const [liveOfflineModalOpen, setLiveOfflineModalOpen] = useState(false);
+
+  // Poll YouTube channel live status automatically every 45 seconds & on tab focus
+  useEffect(() => {
+    let isMounted = true;
+
+    const checkLiveFeed = async () => {
+      try {
+        const res = await fetch('/api/youtube-live', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!isMounted || !data) return;
+
+        if (data.videoId) {
+          setDetectedLiveVideoId((prev) => (prev === data.videoId ? prev : data.videoId));
+        }
+        if (data.title) {
+          setDetectedLiveTitle((prev) => (prev === data.title ? prev : data.title));
+        }
+        if (Array.isArray(data.recentStreams) && data.recentStreams.length > 0) {
+          setDetectedRecentStreams(data.recentStreams);
+        }
+        if (typeof data.isLive === 'boolean' && manualLiveOverride === null) {
+          setIsLiveActive(data.isLive);
+        }
+      } catch {
+        // Fallback silently to Sunday timetable if endpoint temporarily unreachable
+      }
+    };
+
+    checkLiveFeed();
+    const interval = setInterval(checkLiveFeed, 45_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkLiveFeed();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [manualLiveOverride]);
 
   // Check if current URL is pointing to /admin
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => {
@@ -73,6 +126,15 @@ function AppContent() {
     };
   }, []);
 
+  // Ensure scroll position always resets to the top on every tab transition
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    const timer = setTimeout(() => {
+      window.scrollTo(0, 0);
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [currentTab]);
+
   const handleExitAdmin = () => {
     if (window.location.pathname.toLowerCase().startsWith('/admin')) {
       window.history.pushState({}, '', '/');
@@ -90,13 +152,79 @@ function AppContent() {
     }, 4000);
   };
 
-  const handleCopyText = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    showToast(`Copied ${label} to clipboard!`);
+  const handleCopyText = async (text: string, label: string) => {
+    let copied = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+
+    showToast(copied ? `Copied ${label} to clipboard!` : `${label}: ${text}`);
   };
 
+  const liveSermon = React.useMemo<Sermon>(() => {
+    const liveVideoId =
+      detectedLiveVideoId || siteSettings?.liveVideoId || SUNDAY_LIVE_STREAM_SERMON.youtubeId || 'lgy7cLRN1mw';
+    return {
+      ...SUNDAY_LIVE_STREAM_SERMON,
+      id: 'sermon-live',
+      title: detectedLiveTitle || SUNDAY_LIVE_STREAM_SERMON.title,
+      youtubeId: liveVideoId,
+      thumbnail: `https://img.youtube.com/vi/${liveVideoId}/hqdefault.jpg`,
+      isLive: true
+    };
+  }, [detectedLiveVideoId, detectedLiveTitle, siteSettings?.liveVideoId]);
+
+  const liveFeeds = React.useMemo(() => {
+    const options: { id: string; label: string }[] = [
+      {
+        id: liveSermon.youtubeId || 'lgy7cLRN1mw',
+        label: '🔴 Feed 1: Live Sanctuary Broadcast'
+      }
+    ];
+    for (const item of detectedRecentStreams) {
+      if (item.videoId && !options.some((o) => o.id === item.videoId) && options.length < 3) {
+        options.push({
+          id: item.videoId,
+          label: `📹 ${item.title.slice(0, 32)}`
+        });
+      }
+    }
+    if (!options.some((o) => o.id === '0x7r5bn0Pog')) {
+      options.push({
+        id: '0x7r5bn0Pog',
+        label: '⛪ Sunday Service Archive'
+      });
+    }
+    return options;
+  }, [liveSermon.youtubeId, detectedRecentStreams]);
+
   const handleOpenLive = () => {
-    setActiveVideoSermon(SERMONS_DATA[0]);
+    if (isLiveActive) {
+      setActiveVideoSermon(liveSermon);
+    } else {
+      setLiveOfflineModalOpen(true);
+    }
   };
 
   const handleOpenGivingWithDesignation = (code: string = 'TITHE') => {
@@ -129,6 +257,14 @@ function AppContent() {
     return <AdminDashboard onExitAdmin={handleExitAdmin} />;
   }
 
+  const handleNavigate = (tab: NavigationTab) => {
+    setCurrentTab(tab);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+    });
+  };
+
   // Otherwise, render Public Website
   return (
     <div className="min-h-screen flex flex-col bg-[#fbfcfe] text-[#061324] font-sans antialiased">
@@ -143,21 +279,25 @@ function AppContent() {
       {/* Main Public Header */}
       <Header
         currentTab={currentTab}
-        onNavigate={setCurrentTab}
+        onNavigate={handleNavigate}
         onOpenLiveService={handleOpenLive}
-        onOpenGiving={() => setCurrentTab('give')}
+        onOpenGiving={() => handleNavigate('give')}
+        isLive={isLiveActive}
       />
 
       {/* Main Page Canvas with Top Padding to account for fixed header */}
       <main className="flex-1 w-full pt-28">
         {currentTab === 'home' && (
           <HomePage
-            onNavigate={setCurrentTab}
+            onNavigate={handleNavigate}
             onPlaySermonAudio={(s) => setActiveAudioSermon(s)}
             onOpenSermonVideo={(s) => setActiveVideoSermon(s)}
             onRegisterEvent={(e) => setRegisteringEvent(e)}
             onOpenGiving={() => handleOpenGivingWithDesignation('TITHE')}
             onCopyText={handleCopyText}
+            onOpenLiveService={handleOpenLive}
+            isLive={isLiveActive}
+            liveSermon={liveSermon}
           />
         )}
 
@@ -165,6 +305,9 @@ function AppContent() {
           <SermonsPage
             onPlayAudio={(s) => setActiveAudioSermon(s)}
             onOpenVideo={(s) => setActiveVideoSermon(s)}
+            onOpenLiveService={handleOpenLive}
+            isLive={isLiveActive}
+            liveSermon={liveSermon}
           />
         )}
 
@@ -186,7 +329,7 @@ function AppContent() {
         )}
 
         {currentTab === 'about-us' && (
-          <AboutPage onNavigate={setCurrentTab} />
+          <AboutPage onNavigate={handleNavigate} />
         )}
 
         {currentTab === 'ministries' && (
@@ -213,6 +356,7 @@ function AppContent() {
         sermon={activeVideoSermon}
         onClose={() => setActiveVideoSermon(null)}
         onPlayAudioInstead={(s) => setActiveAudioSermon(s)}
+        liveFeeds={liveFeeds}
       />
 
       {/* Event Registration Modal */}
@@ -226,6 +370,23 @@ function AppContent() {
         isOpen={mpesaModalOpen}
         initialDesignation={mpesaDesignation}
         onClose={() => setMpesaModalOpen(false)}
+      />
+
+      {/* Live Stream Offline Information Modal */}
+      <LiveOfflineModal
+        isOpen={liveOfflineModalOpen}
+        onClose={() => setLiveOfflineModalOpen(false)}
+        onWatchLatestSermon={(s) => setActiveVideoSermon(s)}
+        onWatchLiveAnyway={() => setActiveVideoSermon(liveSermon)}
+        latestSermon={SERMONS_DATA[0]}
+        isSimulatedLive={isLiveActive}
+        onToggleSimulatedLive={() => {
+          setManualLiveOverride((prev) => {
+            const next = prev === null ? !isLiveActive : !prev;
+            setIsLiveActive(next);
+            return next;
+          });
+        }}
       />
 
       {/* Floating Action Button: Message Pastoral Care */}
@@ -247,8 +408,7 @@ function AppContent() {
                 return;
               }
             }
-            setCurrentTab('contact');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            handleNavigate('contact');
             setTimeout(() => {
               const el = document.getElementById('contact-prayer');
               if (el) {
@@ -276,7 +436,7 @@ function AppContent() {
       </div>
 
       {/* Main Footer */}
-      <Footer onNavigate={setCurrentTab} />
+      <Footer onNavigate={handleNavigate} />
     </div>
   );
 }

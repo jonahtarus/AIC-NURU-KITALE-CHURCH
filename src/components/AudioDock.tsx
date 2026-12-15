@@ -111,7 +111,8 @@ export const AudioDock: React.FC<AudioDockProps> = ({ currentSermon, onClose }) 
 
           <button
             onClick={() => setIsPlaying(!isPlaying)}
-            className="w-10 h-10 rounded-full bg-[#c59331] text-[#00162c] flex items-center justify-center shadow-lg hover:scale-105 transition-all cursor-pointer"
+            className="w-10 h-10 rounded-full bg-white text-[#00162c] hover:bg-slate-200 flex items-center justify-center shadow-lg hover:scale-105 transition-all cursor-pointer"
+            aria-label={isPlaying ? 'Pause' : 'Play'}
           >
             <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>
               {isPlaying ? 'pause' : 'play_arrow'}

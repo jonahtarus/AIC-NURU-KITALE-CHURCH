@@ -1,43 +1,71 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Sermon } from '../types';
 import { SERMONS_DATA } from '../data/churchData';
+import { YouTubeLivePlayer } from '../components/YouTubeLivePlayer';
 
 interface SermonsPageProps {
   onPlayAudio: (sermon: Sermon) => void;
   onOpenVideo: (sermon: Sermon) => void;
+  onOpenLiveService?: () => void;
+  isLive?: boolean;
+  liveSermon?: Sermon;
 }
 
-export const SermonsPage: React.FC<SermonsPageProps> = ({ onPlayAudio, onOpenVideo }) => {
+export const SermonsPage: React.FC<SermonsPageProps> = ({
+  onPlayAudio,
+  onOpenVideo,
+  onOpenLiveService,
+  isLive = false,
+  liveSermon
+}) => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [expandedExcerpts, setExpandedExcerpts] = useState<{ [id: string]: boolean }>({});
+  const [downloadedNoteId, setDownloadedNoteId] = useState<string | null>(null);
 
   const filterTabs = [
-    { id: 'all', label: 'All Sermons' },
-    { id: 'series', label: 'Current Series' },
-    { id: 'sunday', label: 'Sunday Messages' },
-    { id: 'midweek', label: 'Midweek Teachings' },
-    { id: 'swahili', label: 'Swahili Service' }
+    { id: 'all', label: 'All Messages' },
+    { id: 'sunday', label: 'Sunday Services' },
+    { id: 'series', label: 'Faith & Victory Series' },
+    { id: 'midweek', label: 'Midweek & Breakthrough' },
+    { id: 'guest', label: 'Guest Ministers & Bishops' }
   ];
 
+  const allSermonsList = useMemo(() => {
+    if (isLive && liveSermon) {
+      return [liveSermon, ...SERMONS_DATA];
+    }
+    return SERMONS_DATA;
+  }, [isLive, liveSermon]);
+
   const filteredSermons = useMemo(() => {
-    return SERMONS_DATA.filter((sermon) => {
+    return allSermonsList.filter((sermon) => {
       const matchesCategory =
-        selectedCategory === 'all' || sermon.category === selectedCategory;
+        selectedCategory === 'all' ||
+        sermon.category === selectedCategory ||
+        (isLive && sermon.isLive);
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
         !q ||
         sermon.title.toLowerCase().includes(q) ||
         sermon.speaker.toLowerCase().includes(q) ||
         sermon.scripture.toLowerCase().includes(q) ||
-        sermon.description.toLowerCase().includes(q);
+        sermon.description.toLowerCase().includes(q) ||
+        (sermon.series && sermon.series.toLowerCase().includes(q)) ||
+        (sermon.keyPoints && sermon.keyPoints.some((pt) => pt.toLowerCase().includes(q)));
       return matchesCategory && matchesSearch;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [allSermonsList, searchQuery, selectedCategory, isLive]);
 
   const toggleExcerpt = (id: string) => {
     setExpandedExcerpts((prev) => ({ ...prev, [id]: !prev[id] }));
   };
+
+  const featuredSermon = isLive && liveSermon ? liveSermon : SERMONS_DATA[0];
 
   return (
     <div className="flex flex-col w-full">
@@ -53,15 +81,43 @@ export const SermonsPage: React.FC<SermonsPageProps> = ({ onPlayAudio, onOpenVid
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffffff]/10 w-fit">
               <span className="material-symbols-outlined text-[#f5bd58] text-sm">auto_stories</span>
               <span className="text-xs uppercase tracking-wider text-[#ffdea9] font-bold">
-                Spiritual Nourishment • Kitale, Kenya
+                Spiritual Nourishment • AIC Nuru Kitale, Kenya
               </span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[#ffffff] tracking-tight">
-              Sermons & Spiritual Resources
+              Sermons &amp; Media Archives
             </h1>
             <p className="text-base text-[#b1c8e8] leading-relaxed">
-              Equipping your faith journey with weekly expository Bible teachings, message study guides, and video recordings from AIC Nuru Kitale. Rooted in God’s truth, shining Christ’s light across Trans-Nzoia.
+              Equipping your faith journey with weekly expository teachings, Sunday Cathedral worship services, and recorded preaching from AIC Nuru Kitale (@aicnurukitale-kenya68). Rooted in God’s truth, shining Christ’s light across Trans-Nzoia.
             </p>
+          </div>
+
+          {/* Live Status Bar Strip */}
+          <div className="mt-6">
+            <button
+              onClick={onOpenLiveService}
+              className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                isLive
+                  ? 'bg-red-600 border-red-500 text-white shadow-lg animate-pulse'
+                  : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white'
+              }`}
+            >
+              {isLive ? (
+                <>
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                  </span>
+                  <span>🔴 SUNDAY SERVICE IS STREAMING LIVE NOW — CLICK TO WATCH</span>
+                </>
+              ) : (
+                <>
+                  <span className="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                  <span>Sunday Cathedral Live Stream: Every Sunday 8:00 AM &amp; 10:30 AM (Offline)</span>
+                  <span className="text-amber-300 ml-1">View Schedule →</span>
+                </>
+              )}
+            </button>
           </div>
 
           {/* Search & Topic Filter */}
@@ -72,7 +128,7 @@ export const SermonsPage: React.FC<SermonsPageProps> = ({ onPlayAudio, onOpenVid
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search sermons by title, scripture, speaker (e.g. Prayer, Ephesians, Grace)..."
+                placeholder="Search preaching by title, preacher (Bishop Tarus, Rev. Kimani), scripture..."
                 className="w-full bg-transparent text-[#0b1d2d] text-sm md:text-base placeholder:text-[#74777e] focus:outline-none px-2"
               />
               {searchQuery && (
@@ -114,105 +170,150 @@ export const SermonsPage: React.FC<SermonsPageProps> = ({ onPlayAudio, onOpenVid
         </div>
       </section>
 
-      {/* Featured Current Sermon Series Banner */}
+      {/* Featured Sermon Banner: Recorded Preaching Already on Channel */}
       <section className="w-full max-w-[1240px] mx-auto px-4 md:px-8 -mt-8 relative z-20 mb-16">
         <div className="bg-[#ffffff] rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-[#cadcf2]">
           {/* Media Aspect Left */}
-          <div className="lg:col-span-7 relative min-h-[340px] lg:min-h-[460px] bg-[#00162c] flex flex-col justify-end p-6 md:p-10">
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{
-                backgroundImage: `url('https://lh3.googleusercontent.com/aida-public/AB6AXuDdqJTQPIBVfRJUFtLry7vtHwrFsncPMVpOK2OVo-ayDDxQVVpLB4Fas8Fi0-Z9egmp3FAfEQht-fbBvTJXrORSLRS7QzZaixW0hRZhmVzOBaVrO3wTOkQZT1B3jMHpnvFYcReTK-KYHXeG-8x5YDMREx-xHf_CR9SSSNGTpc7eUa7uz0ihTOpgjblCNdU4oP_BidBoNcGBJX2UIvAWy78kyDZOYppAaB1BjTJ7mzI')`
-              }}
-            ></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-[#00162c] via-[#00162c]/60 to-transparent"></div>
-            <div className="relative z-10 space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c59331] text-[#00162c] text-xs font-bold">
-                  <span className="w-2 h-2 rounded-full bg-[#00162c] animate-ping"></span>
-                  Current Teaching Series
-                </span>
-                <span className="px-3 py-1 rounded-full bg-[#ffffff]/20 backdrop-blur-md text-[#ffffff] text-xs font-semibold">
-                  4-Part Exposition
-                </span>
+          {isLive ? (
+            <div className="lg:col-span-7 relative min-h-[340px] lg:min-h-[460px] bg-[#000000] flex flex-col justify-between overflow-hidden">
+              {/* Direct Embed Live Stream Player that Jumps to Live Edge */}
+              <div className="relative flex-1 w-full aspect-video min-h-[340px]">
+                <YouTubeLivePlayer
+                  videoId={featuredSermon.youtubeId || 'lgy7cLRN1mw'}
+                  title={featuredSermon.title}
+                  isLive={true}
+                  autoPlay={true}
+                  initialMuted={true}
+                  onOpenTheater={() => onOpenVideo(featuredSermon)}
+                />
               </div>
-              <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl text-[#ffffff] font-bold leading-tight">
-                Living in the Light: Walk as Children of Light
-              </h2>
-              <p className="text-sm text-[#b1c8e8] line-clamp-2">
-                A comprehensive study exploring Paul's exhortation in Ephesians to walk in moral clarity, spiritual readiness, and selfless love in a complex world.
-              </p>
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <button
-                  onClick={() => onOpenVideo(SERMONS_DATA[0])}
-                  className="px-5 py-2.5 rounded-xl bg-[#c59331] text-[#00162c] text-xs font-bold flex items-center gap-2 hover:bg-[#fec65f] transition-all cursor-pointer shadow"
+
+              <div className="p-3 bg-[#00162c]/95 text-white flex items-center justify-between text-xs border-t border-white/10">
+                <span className="text-[11px] text-[#ffdea9] truncate">
+                  Now Playing: {featuredSermon.title}
+                </span>
+                <a
+                  href={`https://www.youtube.com/watch?v=${featuredSermon.youtubeId || 'lgy7cLRN1mw'}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] text-amber-300 hover:text-white font-semibold flex items-center gap-1 shrink-0 ml-2"
                 >
-                  <span className="material-symbols-outlined text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    play_circle
-                  </span>
-                  <span>Watch Latest Episode</span>
-                </button>
-                <button
-                  onClick={() => alert('Downloading "Living in the Light" 4-Part Study Guide PDF (2.8 MB)...')}
-                  className="px-4 py-2.5 rounded-xl bg-[#ffffff]/15 backdrop-blur-sm text-[#ffffff] text-xs font-bold hover:bg-[#ffffff]/25 flex items-center gap-2 transition-colors cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-lg">download</span>
-                  <span>Download Series Guide</span>
-                </button>
+                  <span>Open on YouTube</span>
+                  <span className="material-symbols-outlined text-[13px]">open_in_new</span>
+                </a>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="lg:col-span-7 relative min-h-[340px] lg:min-h-[460px] bg-[#00162c] flex flex-col justify-end p-6 md:p-10">
+              <div
+                className="absolute inset-0 bg-cover bg-center"
+                style={{
+                  backgroundImage: `url('${featuredSermon.thumbnail}')`
+                }}
+              ></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#00162c] via-[#00162c]/65 to-transparent"></div>
+              <div className="relative z-10 space-y-3">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#c59331] text-[#00162c] text-xs font-bold">
+                    Featured Preaching
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#ffffff]/20 backdrop-blur-md text-[#ffffff] text-xs font-semibold">
+                    {featuredSermon.series || 'Pulpit Series'} • {featuredSermon.duration}
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#ffffff]/20 backdrop-blur-md text-[#ffffff] text-xs font-semibold">
+                    {featuredSermon.date}
+                  </span>
+                </div>
+                <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl text-[#ffffff] font-bold leading-tight">
+                  {featuredSermon.title}
+                </h2>
+                <p className="text-sm text-[#b1c8e8] line-clamp-2">
+                  {featuredSermon.description}
+                </p>
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => onOpenVideo(featuredSermon)}
+                    className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-lg"
+                  >
+                    <span className="material-symbols-outlined text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>
+                      play_circle
+                    </span>
+                    <span>Watch Preaching Video</span>
+                  </button>
+                  <button
+                    onClick={() => onPlayAudio(featuredSermon)}
+                    className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-lg">headphones</span>
+                    <span>Listen Audio (MP3)</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Series Overview Right */}
           <div className="lg:col-span-5 bg-[#f7f9ff] p-6 md:p-8 flex flex-col justify-between">
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-[#cadcf2]">
                 <div>
-                  <p className="text-xs text-[#7d5800] font-bold uppercase tracking-wider">Epistle Exegesis</p>
-                  <h3 className="font-serif text-lg text-[#00162c] font-bold">Scripture Anchor</h3>
+                  <p className="text-xs text-[#7d5800] font-bold uppercase tracking-wider">
+                    {isLive ? '🔴 Altar Broadcast Live' : 'Cathedral Pulpit'}
+                  </p>
+                  <h3 className="font-serif text-lg text-[#00162c] font-bold">
+                    {isLive ? 'Sunday Sanctuary Service' : 'Word & Spiritual Foundation'}
+                  </h3>
                 </div>
-                <span className="material-symbols-outlined text-[#c59331] text-2xl">menu_book</span>
+                <span className={`material-symbols-outlined text-2xl ${isLive ? 'text-red-600 animate-pulse' : 'text-[#c59331]'}`}>
+                  {isLive ? 'sensors' : 'menu_book'}
+                </span>
               </div>
 
-              {/* Scripture Callout */}
+              {/* Scripture or Live Callout */}
               <div className="bg-[#ffffff] p-4 rounded-xl border border-[#cadcf2] space-y-1.5 shadow-sm">
                 <p className="font-serif text-sm italic text-[#00162c] leading-relaxed">
-                  “For you were once darkness, but now you are light in the Lord. Live as children of light...”
+                  {isLive
+                    ? '“Let your light shine before men, that they may see your good works and glorify your Father in heaven.”'
+                    : '“Fight the good fight of the faith. Take hold of the eternal life to which you were called...”'}
                 </p>
-                <p className="text-xs text-[#7d5800] font-bold tracking-wide">EPHESIANS 5:8-14 (NIV)</p>
+                <p className="text-xs text-[#7d5800] font-bold tracking-wide">
+                  {isLive ? 'MATTHEW 5:16 • HEBREWS 10:25' : '1 TIMOTHY 6:12 / JUDE 1:3'}
+                </p>
               </div>
 
-              {/* 4-Part Roadmap */}
+              {/* Preaching schedule highlights */}
               <div className="space-y-2.5 pt-2">
-                <p className="text-xs text-[#43474d] font-bold uppercase tracking-wider">Series Curriculum Schedule</p>
+                <p className="text-xs text-[#43474d] font-bold uppercase tracking-wider">
+                  {isLive ? 'Service Leadership Pulpit' : 'AIC Nuru Ministry Preachers'}
+                </p>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#ffffff] border border-[#cadcf2] shadow-sm">
                     <div className="flex items-center gap-2.5">
                       <span className="w-6 h-6 rounded-full bg-[#fec65f] text-[#755100] flex items-center justify-center text-xs font-bold">1</span>
-                      <span className="text-xs text-[#00162c] font-bold">Awake, O Sleeper (Eph 5:8-10)</span>
+                      <span className="text-xs text-[#00162c] font-bold">Bishop Dr. Benjamin Tarus</span>
                     </div>
-                    <span className="text-[10px] text-[#2b8c67] font-bold bg-[#eaf5f0] px-2 py-0.5 rounded">Archived</span>
+                    <span className="text-[10px] text-[#2b8c67] font-bold bg-[#eaf5f0] px-2 py-0.5 rounded">Bishop AIC</span>
                   </div>
                   <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#ffffff] border border-[#cadcf2] shadow-sm">
                     <div className="flex items-center gap-2.5">
                       <span className="w-6 h-6 rounded-full bg-[#fec65f] text-[#755100] flex items-center justify-center text-xs font-bold">2</span>
-                      <span className="text-xs text-[#00162c] font-bold">Exposing Unfruitful Works (v. 11-13)</span>
+                      <span className="text-xs text-[#00162c] font-bold">Rev. Harrison Kimani</span>
                     </div>
-                    <span className="text-[10px] text-[#2b8c67] font-bold bg-[#eaf5f0] px-2 py-0.5 rounded">Archived</span>
+                    <span className="text-[10px] text-[#7d5800] font-bold bg-[#ffdea9] px-2 py-0.5 rounded">Senior Pastor</span>
                   </div>
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#eef4ff] border border-[#c59331] shadow-sm">
+                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#ffffff] border border-[#cadcf2] shadow-sm">
                     <div className="flex items-center gap-2.5">
                       <span className="w-6 h-6 rounded-full bg-[#c59331] text-[#00162c] flex items-center justify-center text-xs font-bold">3</span>
-                      <span className="text-xs text-[#00162c] font-bold">Walking Wisely & Redeeming the Time</span>
+                      <span className="text-xs text-[#00162c] font-bold">Rev. Samuel Moso</span>
                     </div>
-                    <span className="text-[10px] text-[#7d5800] font-bold bg-[#ffdea9] px-2 py-0.5 rounded">Current</span>
+                    <span className="text-[10px] text-[#00162c] font-bold bg-[#cadcf2] px-2 py-0.5 rounded">Reverend</span>
                   </div>
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#ffffff]/60 border border-[#cadcf2]">
+                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#ffffff] border border-[#cadcf2]">
                     <div className="flex items-center gap-2.5">
                       <span className="w-6 h-6 rounded-full bg-[#cadcf2] text-[#43474d] flex items-center justify-center text-xs font-bold">4</span>
-                      <span className="text-xs text-[#43474d]">Filled with the Holy Spirit (v. 15-20)</span>
+                      <span className="text-xs text-[#43474d]">Rev. Ndung'u &amp; Pst. Rotich</span>
                     </div>
-                    <span className="text-[10px] text-[#74777e] font-semibold">This Sunday</span>
+                    <span className="text-[10px] text-[#74777e] font-semibold">Associate Pastors</span>
                   </div>
                 </div>
               </div>
@@ -221,16 +322,17 @@ export const SermonsPage: React.FC<SermonsPageProps> = ({ onPlayAudio, onOpenVid
             <div className="pt-4 flex items-center justify-between text-xs text-[#43474d] border-t border-[#cadcf2]/60">
               <span className="flex items-center gap-1">
                 <span className="material-symbols-outlined text-sm text-[#7d5800]">schedule</span>
-                <span>Sundays 8:00 AM & 10:30 AM</span>
+                <span>Sundays 8:00 AM &amp; 10:30 AM</span>
               </span>
               <span className="flex items-center gap-1">
-                <span className="material-symbols-outlined text-sm text-[#7d5800]">location_on</span>
-                <span>Main Sanctuary</span>
+                <span className="material-symbols-outlined text-sm text-[#7d5800]">videocam</span>
+                <span>YouTube Live Stream</span>
               </span>
             </div>
           </div>
         </div>
       </section>
+
 
       {/* Sermons Grid Section */}
       <section className="w-full max-w-[1240px] mx-auto px-4 md:px-8 mb-24">
@@ -279,10 +381,23 @@ export const SermonsPage: React.FC<SermonsPageProps> = ({ onPlayAudio, onOpenVid
                     />
                     <div className="absolute inset-0 bg-[#00162c]/20 group-hover:bg-[#00162c]/35 transition-colors"></div>
 
-                    <div className="absolute top-3 left-3 flex gap-2">
-                      <span className="px-2.5 py-1 rounded-full bg-[#00162c]/80 backdrop-blur-md text-[#ffffff] text-[11px] font-semibold">
-                        {sermon.category === 'swahili' ? 'Ibada ya Kiswahili' : 'Sunday Service'}
-                      </span>
+                    <div className="absolute top-3 left-3 flex gap-2 items-center flex-wrap">
+                      {sermon.isLive ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-600 text-[#ffffff] text-[11px] font-bold shadow">
+                          <span className="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                          <span>LIVE STREAM</span>
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-1 rounded-full bg-[#00162c]/85 backdrop-blur-md text-[#ffffff] text-[11px] font-semibold">
+                          {sermon.category === 'series'
+                            ? 'Sermon Series'
+                            : sermon.category === 'guest'
+                            ? 'Special Ministry'
+                            : sermon.category === 'midweek'
+                            ? 'Midweek Teaching'
+                            : 'Sunday Service'}
+                        </span>
+                      )}
                       <span className="px-2.5 py-1 rounded-full bg-[#c59331] text-[#00162c] text-[11px] font-bold">
                         {sermon.duration}
                       </span>
@@ -361,19 +476,36 @@ export const SermonsPage: React.FC<SermonsPageProps> = ({ onPlayAudio, onOpenVid
                         </button>
 
                         <button
-                          onClick={() => alert(`Downloading Study Guide for: ${sermon.title} (PDF 1.2 MB)`)}
-                          className="p-1.5 rounded-lg text-[#43474d] hover:text-[#00162c] hover:bg-[#e4efff] transition-colors cursor-pointer"
+                          type="button"
+                          onClick={() => {
+                            setDownloadedNoteId(sermon.id);
+                            setTimeout(() => {
+                              setDownloadedNoteId((prev) => (prev === sermon.id ? null : prev));
+                            }, 3000);
+                          }}
+                          className={`p-1.5 rounded-lg transition-colors cursor-pointer flex items-center gap-1 ${
+                            downloadedNoteId === sermon.id
+                              ? 'text-[#2b8c67] bg-[#eaf5f0]'
+                              : 'text-[#43474d] hover:text-[#00162c] hover:bg-[#e4efff]'
+                          }`}
                           title="Download Study Notes (PDF)"
                         >
-                          <span className="material-symbols-outlined text-xl">picture_as_pdf</span>
+                          <span className="material-symbols-outlined text-xl">
+                            {downloadedNoteId === sermon.id ? 'check_circle' : 'picture_as_pdf'}
+                          </span>
+                          {downloadedNoteId === sermon.id && (
+                            <span className="text-[10px] font-bold">Saved</span>
+                          )}
                         </button>
                       </div>
 
                       <button
                         onClick={() => onOpenVideo(sermon)}
-                        className="text-xs text-[#7d5800] hover:text-[#00162c] font-bold flex items-center gap-0.5 cursor-pointer"
+                        className={`text-xs font-bold flex items-center gap-1 cursor-pointer ${
+                          sermon.isLive ? 'text-red-600 hover:text-red-700 font-extrabold' : 'text-[#7d5800] hover:text-[#00162c]'
+                        }`}
                       >
-                        <span>Watch HD</span>
+                        <span>{sermon.isLive ? '🔴 Watch Live Stream' : 'Watch HD'}</span>
                         <span className="material-symbols-outlined text-xs">arrow_forward</span>
                       </button>
                     </div>

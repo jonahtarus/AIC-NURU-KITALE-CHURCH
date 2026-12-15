@@ -1,8 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { CHOIR_VIDEOS, CHURCH_INFO } from '../data/churchData';
 import { ChoirVideo } from '../types';
 
 export const ChoirPage: React.FC = () => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   const [selectedVideo, setSelectedVideo] = useState<ChoirVideo>(CHOIR_VIDEOS[0]);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'album' | 'praise' | 'hymn'>('all');
@@ -12,7 +16,7 @@ export const ChoirPage: React.FC = () => {
   const [voicePart, setVoicePart] = useState('Soprano');
   const [playsInstrument, setPlaysInstrument] = useState('None (Vocalist)');
   const [candidateMessage, setCandidateMessage] = useState(
-    'Greetings Choir Director & Pastoral Office, AIC Nuru Kitale. I would love to audition and join the choir and worship ministry.'
+    'Greetings Choir Director. I would like to join the choir and worship ministry.'
   );
   const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -27,13 +31,23 @@ export const ChoirPage: React.FC = () => {
       `Voice Part: ${voicePart}`,
       `Instrumental Skill: ${playsInstrument}`,
       'Message:',
-      candidateMessage.trim() || 'Greetings Choir Director & Pastoral Office, AIC Nuru Kitale. I would love to audition and join the choir and worship ministry.'
+      candidateMessage.trim() || 'Greetings Choir Director. I would like to join the choir and worship ministry.'
     ].join('\n');
 
     const whatsappUrl = `https://wa.me/254718016491?text=${encodeURIComponent(formattedMessage)}`;
     setSubmittedWhatsAppUrl(whatsappUrl);
     setSubmitted(true);
-    window.open(whatsappUrl, '_blank');
+    try {
+      const a = document.createElement('a');
+      a.href = whatsappUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch {
+      // Confirmation modal renders the direct "Open in WhatsApp" anchor as fallback
+    }
   };
 
   const filteredVideos = useMemo(() => {
@@ -465,14 +479,14 @@ export const ChoirPage: React.FC = () => {
             <div className="p-6 overflow-y-auto">
               {!submitted ? (
                 <form onSubmit={handleAuditionSubmit} className="space-y-4">
-                  {/* Warm Encouragement & Instructions Banner */}
+                  {/* Welcoming Message Banner */}
                   <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 via-amber-50/40 to-slate-50 border border-emerald-200 text-xs text-emerald-950 space-y-1.5 shadow-sm">
                     <p className="font-bold flex items-center gap-1.5 text-emerald-900 text-sm">
                       <span className="material-symbols-outlined text-[18px] text-emerald-700">music_note</span>
-                      Karibu to AIC Nuru Gospel Singers &amp; Choir!
+                      Karibu to AIC Nuru Gospel Choir!
                     </p>
                     <p className="text-xs leading-relaxed text-[#43474d]">
-                      We would love to welcome you to the choir! Auditions are warm, encouraging vocal assessments conducted by Director Caleb Wasike. Submitting this application will format and send your details directly to our WhatsApp line (<strong>+254 718 016 491</strong>) so the director can connect with you on rehearsals.
+                      We would love to welcome you to our choir! We are warm and encouraging, and we are glad you desire to serve the Lord with us in praise and worship ministry.
                     </p>
                   </div>
 
@@ -493,7 +507,7 @@ export const ChoirPage: React.FC = () => {
                     <input
                       type="tel"
                       required
-                      placeholder="+254 718 016 491 or 07XX XXX XXX"
+                      placeholder="07XX XXX XXX"
                       value={candidatePhone}
                       onChange={(e) => setCandidatePhone(e.target.value)}
                       className="w-full p-2.5 rounded-xl border border-[#cadcf2] text-sm text-[#00162c] focus:outline-none focus:ring-2 focus:ring-[#c59331]"
@@ -540,7 +554,7 @@ export const ChoirPage: React.FC = () => {
                       rows={3}
                       value={candidateMessage}
                       onChange={(e) => setCandidateMessage(e.target.value)}
-                      placeholder="Share your desire to join the choir..."
+                      placeholder="Greetings Choir Director. I would like to join the choir and worship ministry."
                       className="w-full p-2.5 rounded-xl border border-[#cadcf2] text-xs text-[#00162c] focus:outline-none focus:ring-2 focus:ring-[#c59331]"
                     />
                   </div>
@@ -554,7 +568,7 @@ export const ChoirPage: React.FC = () => {
                         <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.17c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 01-1.26-4.41c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 012.41 5.83c.02 4.54-3.68 8.26-8.22 8.26zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.55c.12.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.41.51.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.18-.47-.3z"/>
                       </svg>
                     </span>
-                    <span>Submit Audition to WhatsApp (+254 718 016 491)</span>
+                    <span>Submit Audition to WhatsApp</span>
                   </button>
                 </form>
               ) : (
@@ -566,10 +580,10 @@ export const ChoirPage: React.FC = () => {
                   </div>
                   <div>
                     <h4 className="font-serif text-2xl font-bold text-[#00162c]">
-                      Praise God, {candidateName || 'Beloved'}!
+                      You are highly welcome, {candidateName || 'Beloved'}!
                     </h4>
-                    <p className="text-xs text-[#43474d] mt-1.5 leading-relaxed max-w-sm mx-auto">
-                      Your choir audition application for the <strong className="text-[#00162c]">{voicePart}</strong> section has been structured and sent directly to Choir Director Caleb Wasike on WhatsApp (<strong className="text-emerald-700">+254 718 016 491</strong>).
+                    <p className="text-sm text-[#43474d] mt-1.5 leading-relaxed max-w-sm mx-auto">
+                      Be blessed, {candidateName || 'Beloved'}, for contacting us! We look forward to singing and worshiping the Lord together with you in the choir ministry.
                     </p>
                   </div>
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">

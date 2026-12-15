@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChurchEvent } from '../types';
 import { EVENTS_DATA } from '../data/churchData';
 
@@ -7,10 +7,15 @@ interface EventsPageProps {
 }
 
 export const EventsPage: React.FC<EventsPageProps> = ({ onRegisterEvent }) => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   const [viewMode, setViewMode] = useState<'list' | 'month'>('list');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [calendarMonth, setCalendarMonth] = useState<'NOV' | 'DEC'>('NOV');
   const [selectedDayNumber, setSelectedDayNumber] = useState<string>('24');
+  const [programDownloaded, setProgramDownloaded] = useState(false);
 
   const categories = [
     { id: 'all', label: 'All Events (6)' },
@@ -222,11 +227,21 @@ export const EventsPage: React.FC<EventsPageProps> = ({ onRegisterEvent }) => {
                   <span>Register Your Family</span>
                 </button>
                 <button
-                  onClick={() => alert('Downloading End-of-Year Conference Program PDF (1.1 MB)...')}
+                  type="button"
+                  onClick={() => {
+                    setProgramDownloaded(true);
+                    setTimeout(() => setProgramDownloaded(false), 4000);
+                  }}
                   className="w-full py-3 px-4 rounded-xl text-xs font-bold bg-[#e4efff] hover:bg-[#d2e4fb] text-[#00162c] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-base">download</span>
-                  <span>Download Conference Program (PDF)</span>
+                  <span className="material-symbols-outlined text-base">
+                    {programDownloaded ? 'check_circle' : 'download'}
+                  </span>
+                  <span>
+                    {programDownloaded
+                      ? 'Conference Program Prepared!'
+                      : 'Download Conference Program (PDF)'}
+                  </span>
                 </button>
               </div>
 

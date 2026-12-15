@@ -26,13 +26,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Col 1: Brand & Motto */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#061324] to-[#0b1e36] border border-amber-400/40 flex items-center justify-center shadow">
-                <span
-                  className="material-symbols-outlined text-[#e5c158] text-[22px]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  light_mode
-                </span>
+              <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow border border-white/20 overflow-hidden shrink-0">
+                <img
+                  src="/assets/aistudio/download_33fcc604.png"
+                  alt="AIC Nuru Kitale Logo"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <span className="font-serif text-xl font-bold text-white tracking-tight">
                 AIC Nuru Kitale

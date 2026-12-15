@@ -15,6 +15,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ event, onC
   const [specialNeed, setSpecialNeed] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [ticketId, setTicketId] = useState('');
+  const [passSaved, setPassSaved] = useState(false);
 
   if (!event) return null;
 
@@ -22,11 +23,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ event, onC
     e.preventDefault();
     const id = `NURU-${Math.floor(100000 + Math.random() * 900000)}`;
     setTicketId(id);
+    setPassSaved(false);
     setSubmitted(true);
   };
 
   const handleReset = () => {
     setSubmitted(false);
+    setPassSaved(false);
     setFullName('');
     setPhone('');
     setEmail('');
@@ -215,10 +218,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ event, onC
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => alert(`Saved Pass ${ticketId} to your device.`)}
+                  onClick={() => {
+                    setPassSaved(true);
+                    setTimeout(() => setPassSaved(false), 4000);
+                  }}
                   className="flex-1 py-2.5 rounded-xl border border-[#cadcf2] text-xs font-bold text-[#00162c] hover:bg-[#f7f9ff] transition-colors cursor-pointer"
                 >
-                  Save / Download Pass
+                  {passSaved ? `Pass ${ticketId} Saved!` : 'Save / Download Pass'}
                 </button>
                 <button
                   type="button"

@@ -14,7 +14,10 @@ export const CHURCH_INFO = {
   email: 'jonahtarus20@gmail.com',
   financeEmail: 'jonahtarus20@gmail.com',
   pastoralEmail: 'jonahtarus20@gmail.com',
+  logoUrl: '/assets/aistudio/download_33fcc604.png',
   youtubeChannel: 'https://www.youtube.com/@aicnurukitale-kenya68',
+  youtubeChannelId: 'UCadTBLcGuCkIHHFL65PfJ5g',
+  liveStreamEmbedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCadTBLcGuCkIHHFL65PfJ5g',
   services: [
     { name: '1st Service (English Service)', time: '8:00 AM – 10:00 AM' },
     { name: '2nd Service (Kiswahili Service)', time: '10:30 AM – 1:00 PM' },
@@ -179,123 +182,280 @@ export const CHOIR_VIDEOS: ChoirVideo[] = [
   }
 ];
 
+export const SUNDAY_LIVE_STREAM_SERMON: Sermon = {
+  id: 'sermon-live',
+  title: 'AIC Nuru Kitale Sunday Live Stream Broadcast',
+  speaker: 'Bishop Dr. Benjamin Tarus & Pastoral Council',
+  speakerRole: 'Presiding Bishop & Ministers • Main Cathedral Pulpit',
+  date: 'Live Every Sunday • 8:00 AM & 10:30 AM',
+  scripture: 'Matthew 5:14-16 • Hebrews 10:25',
+  duration: 'Live Broadcast',
+  category: 'sunday',
+  series: 'AIC Nuru Sunday Live',
+  seriesPart: 'Live Broadcast',
+  youtubeId: 'lgy7cLRN1mw',
+  isLive: true,
+  thumbnail: 'https://img.youtube.com/vi/lgy7cLRN1mw/hqdefault.jpg',
+  description: 'Join AIC Nuru Kitale live from our main sanctuary every Sunday! First service (English) begins at 8:00 AM and second service (Kiswahili) at 10:30 AM. Experience anointed praise, powerful choral ministry, and life-changing biblical exposition.',
+  keyPoints: [
+    'Experience the living presence of God and communion with believers.',
+    'Anointed worship led by the AIC Nuru Gospel Singers and choir ministry.',
+    'Timely, prophetic preaching grounded in God’s holy and infallible Word.'
+  ],
+  excerpt: '“Let your light shine before men, that they may see your good works and glorify your Father in heaven.”',
+  notesAvailable: true
+};
+
+export const checkIsSundayServiceLive = (): boolean => {
+  try {
+    const now = new Date();
+    // Convert to Kenya/East Africa Time (UTC+3)
+    const utcHours = now.getUTCHours();
+    const eatHours = (utcHours + 3) % 24;
+    const utcDay = now.getUTCDay();
+    const eatDay = (utcHours + 3 >= 24) ? (utcDay + 1) % 7 : utcDay;
+    // Sunday is 0. Services run from 08:00 AM to 13:00 (1:00 PM) EAT
+    return eatDay === 0 && eatHours >= 8 && eatHours < 13;
+  } catch {
+    return false;
+  }
+};
+
 export const SERMONS_DATA: Sermon[] = [
   {
-    id: 'sermon-1',
-    title: 'Living as Children of Light: Walking Wisely in a Dark World',
-    speaker: 'Rev. Samuel Adebayo',
-    speakerRole: 'Senior Pastor & Teacher',
-    date: 'Last Sunday',
-    scripture: 'Ephesians 5:8-14',
+    id: 'sermon-fighting-faith',
+    title: 'Fighting for Our Faith',
+    speaker: 'Bishop Dr. Benjamin Tarus',
+    speakerRole: 'Bishop & Senior Minister • AIC Nuru Kitale',
+    date: 'Sunday Service • July 9, 2023',
+    scripture: '1 Timothy 6:12 • Jude 1:3',
+    duration: '52 mins',
+    category: 'series',
+    series: 'Faith & Victory',
+    seriesPart: 'Part 1',
+    youtubeId: 'dU_f9IMMljs',
+    thumbnail: 'https://img.youtube.com/vi/dU_f9IMMljs/hqdefault.jpg',
+    description: 'Bishop Dr. Benjamin Tarus preaches a foundational sermon at AIC Nuru Kitale on contending earnestly for the faith once delivered to the saints. In an era of compromise, believers must stand unyielding upon Christ the solid Rock.',
+    keyPoints: [
+      'Contending earnestly for sound doctrine and godly holiness.',
+      'Taking up the shield of faith to extinguish every flaming arrow of the enemy.',
+      'Steadfast perseverance in spiritual warfare and personal devotion.'
+    ],
+    excerpt: '“Fight the good fight of the faith. Lay hold on eternal life to which you were also called. AIC Nuru Kitale will remain an unshakeable pillar of truth!”',
+    notesAvailable: true
+  },
+  {
+    id: 'sermon-foundational-faith',
+    title: 'Foundational Faith',
+    speaker: 'Rev. Harrison Kimani',
+    speakerRole: 'Resident Minister • AIC Nuru Kitale',
+    date: 'Sunday Service • June 25, 2023',
+    scripture: '1 Corinthians 3:11 • Hebrews 11:1-6',
+    duration: '49 mins',
+    category: 'series',
+    series: 'Faith & Victory',
+    seriesPart: 'Part 2',
+    youtubeId: 'XZCzgGw_0A4',
+    thumbnail: 'https://img.youtube.com/vi/XZCzgGw_0A4/hqdefault.jpg',
+    description: 'Rev. Harrison Kimani delivers a masterclass sermon on laying Christ as the unshakable foundation of our personal lives, marriages, careers, and spiritual walk.',
+    keyPoints: [
+      'No other foundation can anyone lay than that which is laid in Jesus Christ.',
+      'Building with gold, silver, and precious stones that withstand trials of fire.',
+      'Faith that pleases God and receives divine reward.'
+    ],
+    excerpt: '“When the winds blow and the floods rise, only that which is built upon the Rock will remain standing.”',
+    notesAvailable: true
+  },
+  {
+    id: 'sermon-sowing-reaping',
+    title: 'Sowing and Reaping',
+    speaker: 'Rev. Samuel Moso',
+    speakerRole: 'Minister • AIC Nuru Kitale',
+    date: 'Sunday Service • August 28, 2023',
+    scripture: 'Galatians 6:7-9 • 2 Corinthians 9:6-8',
+    duration: '46 mins',
+    category: 'sunday',
+    series: 'Kingdom Stewardship',
+    seriesPart: 'Part 1',
+    youtubeId: 'psrcxqM4yls',
+    thumbnail: 'https://img.youtube.com/vi/psrcxqM4yls/hqdefault.jpg',
+    description: 'Rev. Samuel Moso unpacks the immutable spiritual law of sowing and reaping, encouraging the church to sow seeds of righteousness, generous giving, and persistent faith.',
+    keyPoints: [
+      'God is not mocked: A man reaps what he sows.',
+      'Sowing to the Spirit produces eternal life and abundant joy.',
+      'Do not grow weary in well-doing; in due season you will reap if you do not faint.'
+    ],
+    excerpt: '“Every prayer you utter, every sacrifice you make, and every act of love you sow is recorded in heaven. Your due season of harvest is assured!”',
+    notesAvailable: true
+  },
+  {
+    id: 'sermon-power-of-mercy',
+    title: 'The Power of Mercy (The Mercies of God)',
+    speaker: 'Rev. Samuel Moso',
+    speakerRole: 'Minister • AIC Nuru Kitale',
+    date: 'Sunday Service • July 30, 2023',
+    scripture: 'Lamentations 3:22-23 • Ephesians 2:4-5',
+    duration: '50 mins',
+    category: 'sunday',
+    series: 'Grace & Mercy',
+    seriesPart: 'Part 1',
+    youtubeId: '3GxE2t5vEqI',
+    thumbnail: 'https://img.youtube.com/vi/3GxE2t5vEqI/hqdefault.jpg',
+    description: 'A compassionate sermon on the abundant mercies of our God that are renewed every morning, restoring the broken and lifting the fallen.',
+    keyPoints: [
+      'Because of the Lord’s great love we are not consumed.',
+      'Mercy reaching us at our point of greatest weakness.',
+      'Becoming vessels that reflect God’s mercy and reconciliation in Kitale.'
+    ],
+    excerpt: '“God does not treat us as our sins deserve. His mercy is greater than our past, and His compassions never fail.”',
+    notesAvailable: true
+  },
+  {
+    id: 'sermon-testing-faith',
+    title: 'Testing of Our Faith',
+    speaker: 'Rev. Harrison Kimani',
+    speakerRole: 'Resident Minister • AIC Nuru Kitale',
+    date: 'Sunday Service • July 16, 2023',
+    scripture: 'James 1:2-4 • 1 Peter 1:6-7',
     duration: '48 mins',
     category: 'series',
-    series: 'Living in the Light: 4-Part Exposition',
-    seriesPart: 'Part 3 of 4',
-    description: 'In this practical sermon, Pastor Samuel unfolds the call of the believer to reject hidden deeds of darkness and instead live with integrity, fruitful love, and radiant spiritual courage in workplace and family life.',
+    series: 'Faith & Victory',
+    seriesPart: 'Part 3',
+    youtubeId: 'E4dyXDjQ9a8',
+    thumbnail: 'https://img.youtube.com/vi/E4dyXDjQ9a8/hqdefault.jpg',
+    description: 'Rev. Harrison Kimani expounds on how fiery trials test the genuineness of our faith, producing perseverance, spiritual maturity, and unshakeable character.',
     keyPoints: [
-      'From spiritual darkness to Christ’s radiant dawn: Understanding our true identity.',
-      'The fruit of the Light consists in all goodness, righteousness, and truth.',
-      'Awakening from spiritual slumber: Exposing cultural compromises with grace and truth.'
+      'Count it all joy when encountering trials of various kinds.',
+      'The testing of your faith produces patience and spiritual endurance.',
+      'Coming out of the furnace like refined gold that brings glory to Jesus.'
     ],
-    excerpt: '“You were once darkness, but now you are light in the Lord. Live as children of light! When Christ shines into your heart, you cannot remain in hiding. God is calling AIC Nuru to be a city set on a hill that cannot be concealed.”',
-    thumbnail: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB7M4nczm4EyO602MvFV7kJKr4_g2KPKaI8-Y2wzDicD6bZ7d64xiqbdmH6OxCZdOV_fd9K7l1IC0D_AOQ_rlrMA3WKoG7_1dijPrlW5Ko9O58MO7fBXjD94D5zSZWJq0mYIq-tnpFYPL0QoxxnVdspKQC2bzROldf23xbygw2DDguteND-RdIJtkSIHpgc1ruZKDE-pHQzfN2I_61DI_S3ZKBwO7j3KrSbQfB21L0',
+    excerpt: '“The fire will not consume you; it will only consume the cords that bind you. Trust God in the middle of the furnace.”',
     notesAvailable: true
   },
   {
-    id: 'sermon-2',
-    title: 'The Power of Persistent Prayer',
-    speaker: 'Rev. Samuel Adebayo',
-    speakerRole: 'Senior Pastor',
-    date: 'Nov 12, 2023',
-    scripture: 'Luke 18:1-8',
-    duration: '48 mins',
+    id: 'sermon-reaching-unreached',
+    title: 'Reaching The Unreached with the Gospel',
+    speaker: 'Rev. Samson Chesing',
+    speakerRole: 'Missionary & Evangelist',
+    date: 'Sunday Service • June 18, 2023',
+    scripture: 'Matthew 28:18-20 • Romans 10:14-15',
+    duration: '55 mins',
+    category: 'guest',
+    series: 'Missions & Evangelism',
+    youtubeId: 'BudxT0RYlbA',
+    thumbnail: 'https://img.youtube.com/vi/BudxT0RYlbA/hqdefault.jpg',
+    description: 'Missionary Rev. Samson Chesing delivers a passionate clarion call to mobilize prayer, resources, and laborers to bring the Gospel to unreached frontier peoples.',
+    keyPoints: [
+      'The Great Commission is the heartbeat of Christ.',
+      'How beautiful are the feet of them that preach the gospel of peace.',
+      'The responsibility of AIC Nuru Kitale in regional and cross-cultural missions.'
+    ],
+    excerpt: '“We cannot remain silent while millions have never heard the name of Jesus once. Arise and send the light!”',
+    notesAvailable: true
+  },
+  {
+    id: 'sermon-seek-peace',
+    title: 'Let Us Purpose to Seek Peace',
+    speaker: 'Hon. Bishop Emeritus Jackson Kosgei',
+    speakerRole: 'Guest Bishop & Minister • AIC Kenya',
+    date: 'Special Sanctuary Ministry • AIC Nuru Kitale',
+    scripture: 'Hebrews 12:14 • Matthew 5:9',
+    duration: '58 mins',
+    category: 'guest',
+    series: 'Spiritual Unity & Peace',
+    youtubeId: 'fp7aBS4kYVI',
+    thumbnail: 'https://img.youtube.com/vi/fp7aBS4kYVI/hqdefault.jpg',
+    description: 'Hon. Bishop Emeritus Jackson Kosgei ministers the Word of God at AIC Nuru Kitale, urging the congregation to be peacemakers and pillars of unity across church, family, and society.',
+    keyPoints: [
+      'Pursuing peace with all people and holiness without which no one will see God.',
+      'The spiritual power of forgiveness and humble reconciliation.',
+      'Preserving the unity of the Spirit in the bond of peace.'
+    ],
+    excerpt: '“Peace is not the absence of conflict; peace is the presence of Jesus Christ in the midst of trials. Purpose to seek peace.”',
+    notesAvailable: true
+  },
+  {
+    id: 'sermon-breakthrough-obedience',
+    title: 'Having Breakthrough Through Obedience',
+    speaker: 'Rev. Ezekiel Ndung\'u',
+    speakerRole: 'Minister • AIC Nuru Kitale',
+    date: 'Sunday Service Exhortation',
+    scripture: 'Deuteronomy 28:1-14 • 1 Samuel 15:22',
+    duration: '44 mins',
     category: 'sunday',
-    description: 'Jesus taught that men ought always to pray and not lose heart. Discover how persistent intercession transforms the believer’s posture and unleashes divine intervention.',
+    series: 'Walking in Obedience',
+    youtubeId: 'hNnryqH8OK4',
+    thumbnail: 'https://img.youtube.com/vi/hNnryqH8OK4/hqdefault.jpg',
+    description: 'Rev. Ezekiel Ndung\'u teaches on the direct connection between obedience to God’s voice and supernatural breakthrough in family, ministry, and workplace.',
     keyPoints: [
-      'The character of the Judge vs. the compassionate heart of our Heavenly Father.',
-      'Overcoming spiritual fatigue when answers seem delayed.',
-      'Faith that endures until the return of the Son of Man.'
+      'To obey is better than sacrifice in the sight of God.',
+      'The blessings of obedience that pursue and overtake the faithful.',
+      'Aligning our daily decisions with Scripture.'
     ],
-    excerpt: '“God is not reluctant to hear His elect. Persistence in prayer does not overcome God’s reluctance; it lays hold of His divine willingness.”',
-    thumbnail: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAM0XDDAsUFLlDqIXxWb1W2ys2onUNiJJ8xQiFo5DVtolQ44E7M1PCwN1u_zHChk6JgMKvlIf_yIEDcS5qpg7ybRqmzNziB1Kay06Y33tmO61WfRDpvEzc97_yP0-LazdakfYX4uRyMk2boR_yOl0aEJO2gHaDihhxOA90RvIbuNWQ2Ff5EcjQes-ciuFIJmNElPvhSbUazKC-X1iXjqSz8aNBEIB8eEcVWXplLA14',
+    excerpt: '“When you obey God in the secret place, He rewards you openly in the public place.”',
     notesAvailable: true
   },
   {
-    id: 'sermon-3',
-    title: 'Anchored in Stormy Seasons',
-    speaker: 'Pastor Grace Chebet',
-    speakerRole: 'Associate Pastor • Family Ministry',
-    date: 'Nov 5, 2023',
-    scripture: 'Hebrews 6:19',
-    duration: '42 mins',
+    id: 'sermon-handle-pain',
+    title: 'God Can Handle Your Pain',
+    speaker: 'Pastor Nathan Rotich',
+    speakerRole: 'Minister • AIC Nuru Kitale',
+    date: 'Online Sunday Service',
+    scripture: 'Psalm 34:18 • 2 Corinthians 1:3-4',
+    duration: '41 mins',
     category: 'sunday',
-    description: 'When economic headwinds, family trials, or illness shake our earthly securities, the soul has an immovable anchor that enters the inner sanctuary behind the curtain.',
+    series: 'Hope & Healing',
+    youtubeId: 'lM8M0exERI0',
+    thumbnail: 'https://img.youtube.com/vi/lM8M0exERI0/hqdefault.jpg',
+    description: 'Pastor Nathan Rotich brings comfort to the hurting, reminding us that God draws nearest when our hearts are broken and brings beauty from our ashes.',
     keyPoints: [
-      'The difference between earthly optimism and Christ-centered hope.',
-      'Holding fast to God’s unalterable covenant and oath.',
-      'Finding stillness in the presence of Jesus our High Priest.'
+      'The Lord is near to those who have a broken heart.',
+      'Surrendering unanswerable questions into the hands of a faithful Father.',
+      'How God comforts us in all our affliction so we may comfort others.'
     ],
-    excerpt: '“We have this hope as an anchor for the soul, firm and secure. When the storms blow across Trans-Nzoia, your life is not drifting at the mercy of the wind—you are anchored in Jesus!”',
-    thumbnail: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAjmaL1qZ0BtuBeQfTLNHADQOARHIKtuVPihQkJmrXvs_unGw1cpD2GXdc-WRwY_VEYd8zbXDPgFaaMKxxmvRtkNoy62dxiUGgAdoJyMo5Ve1KjC9KKDnSqm_2JTlt82OFqRJZcwHLl94KXsaKiV7wG2DzHWvElyoi4IsDPxPDkx7Kw9uOjDuYZjPvykB2M86Voou7IjT3UgociYXF85QwyRRp0-Pn3dSqw_UyHDPQ',
+    excerpt: '“Your pain is not the end of your story. God is weaving redemption through your tears.”',
     notesAvailable: true
   },
   {
-    id: 'sermon-4',
-    title: 'Walking in Kingdom Integrity',
-    speaker: 'Rev. Samuel Adebayo',
-    speakerRole: 'Senior Pastor',
-    date: 'Oct 29, 2023',
-    scripture: 'Proverbs 11:1-3',
-    duration: '51 mins',
-    category: 'series',
-    series: 'Kingdom Marketplace',
-    seriesPart: 'Part 2 of 3',
-    description: 'God detests dishonest scales but accurate weights find favor with Him. A convicting message for civil servants, entrepreneurs, farmers, and students in Kitale.',
+    id: 'sermon-victory-sin',
+    title: 'Victory Over Sin',
+    speaker: 'Pastor Ezekiel Ndung\'u',
+    speakerRole: 'Minister • AIC Nuru Kitale',
+    date: 'Sunday Service Message',
+    scripture: 'Romans 6:11-14 • 1 John 5:4',
+    duration: '47 mins',
+    category: 'sunday',
+    series: 'Christian Discipleship',
+    youtubeId: 'DnUbzrdKycA',
+    thumbnail: 'https://img.youtube.com/vi/DnUbzrdKycA/hqdefault.jpg',
+    description: 'A liberating teaching on the believer’s complete authority over sin, temptation, and condemnation through the finished work of the Cross.',
     keyPoints: [
-      'Honesty in business transactions and public service.',
-      'Integrity guides the upright while duplicity destroys the unfaithful.',
-      'The generational blessings of a blameless testimony.'
+      'Reckoning yourself dead to sin but alive to God in Christ Jesus.',
+      'Yielding our members as instruments of righteousness.',
+      'Overcoming the world by the power of our faith in Jesus Christ.'
     ],
-    excerpt: '“Your pulpit is not just this wooden lectern on Sunday morning; your pulpit is your farm produce market, your clinic, your classroom, and your shop along Kitale town streets.”',
-    thumbnail: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCehi7oM8eWTPrUDCLkiDuVml23FsWuFudfs0t-lnlqJxIMF1Ndf2tgrN4L1MPUihUeAPzA_-p9-VJx64eF-izNqI2OxCfJMAi_cNpETXZfdWYcLDarGtHSsJkjGurTLnCHH4mQVelWNrpl1-ya1VOO-t52_XK4fYSmsKFXSXa_qEBHqwC1ky3QQUKaqgA8ZedVJIlSe3DyumyTqTmadiHGwz_rH_DssUAxKeH2CHY',
+    excerpt: '“For sin shall not have dominion over you, for you are not under law but under grace!”',
     notesAvailable: true
   },
   {
-    id: 'sermon-5',
-    title: 'Misingi ya Imani ya Kikristo (Swahili Service)',
-    speaker: 'Pastor Dennis Kiprop',
-    speakerRole: 'Youth & Missions Pastor',
-    date: 'Oct 22, 2023',
-    scripture: 'Waebrania 11:1-6',
-    duration: '45 mins',
-    category: 'swahili',
-    description: 'Imani ni kuwa na hakika ya mambo yatarajiwayo, ni bayana ya mambo yasiyoonekana. Fundisho zito kuhusu jinsi ya kusimama imara katika nyakati za majaribu.',
+    id: 'sermon-cathedral-service',
+    title: 'AIC Nuru Sunday Cathedral Worship & Word Service',
+    speaker: 'Pastoral Council & Ministry Team',
+    speakerRole: 'Sanctuary Worship & Preaching • Kitale',
+    date: 'Cathedral Service Archive',
+    scripture: 'Psalm 100:1-5 • Colossians 3:16',
+    duration: '1 hr 52 mins',
+    category: 'sunday',
+    series: 'Sunday Worship Broadcast',
+    youtubeId: '0x7r5bn0Pog',
+    thumbnail: 'https://img.youtube.com/vi/0x7r5bn0Pog/hqdefault.jpg',
+    description: 'Complete recording of the Sunday service at AIC Nuru Kitale Cathedral grounds. Features praise and worship, congregational prayers, and scripture ministry.',
     keyPoints: [
-      'Imani inayompendeza Mungu katika maisha ya kila siku.',
-      'Kushinda mashaka na hofu kupitia Neno la Mungu.',
-      'Mashujaa wa imani kama kielelezo chetu leo.'
+      'Entering His gates with thanksgiving and His courts with praise.',
+      'Congregational prayer and intercession for families and our nation Kenya.',
+      'The proclamation of the transformative Gospel of Christ.'
     ],
-    excerpt: '“Bila imani haiwezekani kumpendeza Mungu. Imani haitegemei kile macho ya mwili yanachokiona, bali huangazia ahadi za Mungu zisizoshindwa.”',
-    thumbnail: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCaooPTaEKsFKcU4W7kBWMfm2xMKR1meDwpfCeNReyOjHlEbCX3IeQdw7BmaN9typX1NL7kXaVtceqUqtICB-wcCx64fNXRAv6_u7Q457YMoVPfdiD1MHh3KP_tOwuI7qdLEnYyosAu7P8HN-BKvilRtJYV4MYca3_053Apo827kQc7behMwZKmpHuH2Lg9qgTaG6KFdIxxsqBUcPc1EQeGv9eLBLykxNL864GfPvQ',
-    notesAvailable: true
-  },
-  {
-    id: 'sermon-6',
-    title: 'Generational Discipleship & Family Altars',
-    speaker: 'Mama Grace Adebayo',
-    speakerRole: 'Director of Women & Family Ministry',
-    date: 'Oct 15, 2023',
-    scripture: 'Deuteronomy 6:4-9',
-    duration: '39 mins',
-    category: 'midweek',
-    description: 'Rebuilding the family altar in an age of digital distraction. How parents and grandparents can faithfully impart faith to their children and grandchildren.',
-    keyPoints: [
-      'Love the Lord with all your heart, soul, and strength.',
-      'Teaching God’s commands diligently when you sit, walk, lie down, and rise.',
-      'Creating intentional moments of family prayer and blessing.'
-    ],
-    excerpt: '“If we do not teach our children to love Jesus, the world will teach them to love everything else. The spiritual atmosphere of your home is your greatest legacy.”',
-    thumbnail: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD0td1GoiIB3Oe9Pakm2tT-prarZHotVJzL0JmISMtxlNcOd5AtPUIr1EZjwRMygIq-qml9GRYNNVtxkKR4TPKOBRWey1sC4w0Nev-FKO8fhJeACbCkiOhP3-mqK-qJHOBMoz75SnAVVU5xICk5BTQMTEe4uC4ERLp2z4PPMsv5Ax9fRdCb7ngz_9vqutE8cwjHEZ5qOT28u3wASpKNovRbQ0CTeWpRsq65N0L4SoM',
+    excerpt: '“Make a joyful shout to the Lord, all you lands! Serve the Lord with gladness; come before His presence with singing.”',
     notesAvailable: true
   }
 ];

@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CHURCH_INFO } from '../data/churchData';
 
 export const PlanVisitPage: React.FC = () => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   const [visitorName, setVisitorName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -265,12 +269,14 @@ export const PlanVisitPage: React.FC = () => {
                 </div>
 
                 <a
-                  href="https://maps.google.com/?q=Kitale,+Kenya"
+                  href="https://www.google.com/maps/search/?api=1&query=AIC+Nuru+Kitale+Kenya"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full text-center block py-3 rounded-xl bg-[#00162c] text-[#ffffff] font-bold text-xs hover:bg-[#122b44] transition-colors shadow"
+                  className="w-full text-center block py-3 rounded-xl bg-[#00162c] text-[#ffffff] font-bold text-xs hover:bg-[#122b44] transition-colors shadow flex items-center justify-center gap-1.5"
                 >
-                  Open in Google Maps Navigation
+                  <span className="material-symbols-outlined text-sm text-[#c59331]">directions</span>
+                  <span>Open AIC Nuru Kitale in Google Maps Navigation</span>
+                  <span className="material-symbols-outlined text-xs">open_in_new</span>
                 </a>
               </div>
             </div>

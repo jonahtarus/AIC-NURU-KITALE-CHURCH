@@ -36,6 +36,8 @@ export interface Sermon {
   keyPoints: string[];
   excerpt: string;
   thumbnail: string;
+  youtubeId?: string;
+  isLive?: boolean;
   audioUrl?: string;
   videoUrl?: string;
   notesAvailable: boolean;
@@ -101,6 +103,7 @@ export interface SiteSettings {
   email: string;
   address: string;
   sundayServices: string;
+  liveVideoId?: string;
   updatedAt?: string;
 }
 

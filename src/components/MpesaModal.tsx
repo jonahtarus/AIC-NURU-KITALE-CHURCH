@@ -24,6 +24,7 @@ export const MpesaModal: React.FC<MpesaModalProps> = ({
   const [flowState, setFlowState] = useState<'form' | 'stk-prompt' | 'processing' | 'success'>('form');
   const [pin, setPin] = useState('');
   const [receiptCode, setReceiptCode] = useState('');
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -33,9 +34,10 @@ export const MpesaModal: React.FC<MpesaModalProps> = ({
   const handleInitiateStk = (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentAmount || currentAmount <= 0) {
-      alert('Please select or enter a valid giving amount.');
+      setValidationError('Please select or enter a valid giving amount.');
       return;
     }
+    setValidationError(null);
     setFlowState('stk-prompt');
   };
 
@@ -207,6 +209,13 @@ export const MpesaModal: React.FC<MpesaModalProps> = ({
                 </div>
                 <span className="material-symbols-outlined text-[#7d5800]">verified</span>
               </div>
+
+              {validationError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-sm">error</span>
+                  <span>{validationError}</span>
+                </div>
+              )}
 
               {/* Submit CTA */}
               <button

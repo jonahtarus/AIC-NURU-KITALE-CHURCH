@@ -192,8 +192,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExitAdmin }) =
       <header className="bg-[#00162c] text-[#ffffff] border-b border-[#ffffff]/10 px-4 md:px-8 py-3.5 sticky top-0 z-40">
         <div className="max-w-[1300px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#c59331] text-[#00162c] flex items-center justify-center font-bold">
-              <span className="material-symbols-outlined text-lg">admin_panel_settings</span>
+            <div className="w-9 h-9 rounded-xl bg-white p-0.5 flex items-center justify-center shadow overflow-hidden shrink-0">
+              <img
+                src="/assets/aistudio/download_33fcc604.png"
+                alt="AIC Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -221,8 +225,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExitAdmin }) =
 
             <button
               onClick={async () => {
-                await signOutAdmin();
-                onExitAdmin();
+                try {
+                  await signOutAdmin();
+                } catch (err) {
+                  console.warn('Sign out notice:', err);
+                } finally {
+                  onExitAdmin();
+                }
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-200 border border-red-500/30 text-xs font-semibold transition cursor-pointer"
             >
@@ -393,6 +402,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExitAdmin }) =
                         }
                         className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c59331] bg-white text-gray-900"
                       />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#00162c] uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                        <span className="flex items-center gap-1.5 text-red-600">
+                          <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
+                          Sunday YouTube Live Stream Video ID / URL
+                        </span>
+                        <span className="text-[11px] font-normal text-gray-500 lowercase">
+                          (e.g. 6uz_fV-1lF4 or youtube.com/live/...)
+                        </span>
+                      </label>
+                      <input
+                        type="text"
+                        value={bannerForm.liveVideoId || ''}
+                        placeholder="lgy7cLRN1mw"
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          const match = val.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|live\/))([\w-]{11})/i);
+                          const cleanId = match ? match[1] : val.trim();
+                          setBannerForm({ ...bannerForm, liveVideoId: cleanId });
+                        }}
+                        className="w-full text-sm px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white text-gray-900 font-mono"
+                      />
+                      <p className="text-[11px] text-gray-500 mt-1">
+                        When the church goes live on YouTube (@aicnurukitale-kenya68), visitors clicking “Watch Live” will stream this video immediately inside the site without leaving.
+                      </p>
                     </div>
                   </div>
 

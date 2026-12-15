@@ -6,13 +6,15 @@ interface HeaderProps {
   onNavigate: (tab: NavigationTab) => void;
   onOpenLiveService: () => void;
   onOpenGiving: () => void;
+  isLive?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   currentTab,
   onNavigate,
   onOpenLiveService,
-  onOpenGiving
+  onOpenGiving,
+  isLive = false
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -52,13 +54,26 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-6">
             <button
               onClick={onOpenLiveService}
-              className="flex items-center gap-1.5 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20 hover:bg-amber-400/20 transition-all cursor-pointer"
+              className={`flex items-center gap-2 px-3 py-1 rounded-full border transition-all cursor-pointer ${
+                isLive
+                  ? 'bg-red-600 border-red-500 text-white font-bold text-[11px] shadow-md animate-pulse'
+                  : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white font-semibold text-[11px]'
+              }`}
             >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
-              </span>
-              <span className="text-[#e5c158] font-semibold text-[11px] tracking-wide">Live Stream Every Sunday</span>
+              {isLive ? (
+                <>
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-90"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                  </span>
+                  <span className="tracking-wide">LIVE STREAM NOW</span>
+                </>
+              ) : (
+                <>
+                  <span className="w-2 h-2 rounded-full bg-slate-400"></span>
+                  <span className="tracking-wide">Live Stream (Offline)</span>
+                </>
+              )}
             </button>
             <div className="hidden sm:flex items-center gap-1.5 text-white">
               <span className="material-symbols-outlined text-[15px] text-[#e5c158]">call</span>
@@ -78,14 +93,12 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => handleNavClick('home')}
             className="flex items-center gap-3.5 flex-shrink-0 text-left cursor-pointer group"
           >
-            <div className="relative w-11 h-11 rounded-xl bg-gradient-to-br from-[#061324] via-[#0b1e36] to-[#061324] border border-amber-400/40 p-1 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-              <span
-                className="material-symbols-outlined text-[#e5c158] text-[26px]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                light_mode
-              </span>
-              <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#e5c158] ring-2 ring-white"></div>
+            <div className="relative w-11 h-11 rounded-xl bg-white border border-slate-200/80 p-1 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform overflow-hidden shrink-0">
+              <img
+                src="/assets/aistudio/download_33fcc604.png"
+                alt="AIC Nuru Kitale Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
             <div className="flex flex-col">
               <span className="font-sans text-lg tracking-tight text-[#061324] leading-tight font-extrabold">

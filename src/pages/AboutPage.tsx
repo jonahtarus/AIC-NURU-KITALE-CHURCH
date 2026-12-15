@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavigationTab } from '../types';
 import { useChurchData } from '../context/ChurchDataContext';
 
@@ -7,6 +7,10 @@ interface AboutPageProps {
 }
 
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   const { teamMembers } = useChurchData();
 
   return (
@@ -161,46 +165,118 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             Servants of Christ
           </span>
           <h2 className="font-serif text-3xl md:text-4xl text-[#061324] font-bold">
-            Our Pastoral & Leadership Team
+            Our Pastoral &amp; Leadership Team
           </h2>
           <p className="text-sm text-[#43474d]">
-            Meet the pastoral council, elders, and ministry directors who shepherd our church family with humility and prayer.
+            Meet the episcopal oversight, resident pastoral council, and elders called to shepherd our church family with humility and prayer.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {teamMembers.map((leader) => (
-            <div
-              key={leader.id}
-              className="card-shadow-frame rounded-2xl overflow-hidden flex flex-col group"
-            >
-              <div className="h-64 bg-[#061324] overflow-hidden relative">
-                <img
-                  src={leader.photoUrl}
-                  alt={leader.name}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src =
-                      'https://placehold.co/400x400/061324/ffffff?text=AIC+Leader';
-                  }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#061324]/80 via-transparent to-transparent"></div>
-                <div className="absolute bottom-3 left-4 right-4">
-                  <span className="px-2.5 py-0.5 rounded bg-[#e5c158] text-[#061324] text-[10px] font-bold uppercase">
-                    {leader.role}
-                  </span>
+        {/* Featured Area Bishop Spotlight: Bishop Dr. Benjamin Tarus */}
+        {teamMembers.length > 0 && (
+          <div className="mb-14 bg-gradient-to-br from-[#061324] via-[#0b1e36] to-[#061324] text-white rounded-3xl p-6 sm:p-8 lg:p-10 border border-amber-400/30 shadow-2xl overflow-hidden relative">
+            <div className="absolute top-0 right-0 w-96 h-96 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+              <div className="lg:col-span-5 flex justify-center">
+                <div className="relative w-full max-w-sm aspect-[4/5] rounded-2xl overflow-hidden border-2 border-amber-400/40 shadow-xl group">
+                  <img
+                    src={teamMembers[0].photoUrl}
+                    alt={teamMembers[0].name}
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        '/assets/aistudio/f8657e71-284d-4360-8034-af4803bec869_9c43e0e9.jpg';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#061324]/80 via-transparent to-transparent"></div>
+                  <div className="absolute bottom-4 left-4 right-4">
+                    <span className="px-3 py-1 rounded-md bg-[#e5c158] text-[#061324] text-xs font-bold uppercase tracking-wider shadow">
+                      Kitale Area Episcopal Oversight
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-6 flex-1 flex flex-col justify-between space-y-3">
-                <div>
-                  <h3 className="font-serif text-lg font-bold text-[#061324]">{leader.name}</h3>
-                  <p className="text-xs text-[#735c00] font-semibold mt-0.5">{leader.role}</p>
-                  <p className="text-xs text-[#43474d] mt-2.5 leading-relaxed">{leader.bio}</p>
+              <div className="lg:col-span-7 space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-[#e5c158] text-xs font-bold uppercase tracking-wider">
+                  <span className="material-symbols-outlined text-sm">shield</span>
+                  <span>Bishop Area • Kitale</span>
+                </div>
+                <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight">
+                  {teamMembers[0].name}
+                </h3>
+                <p className="text-[#e5c158] font-semibold text-sm sm:text-base">
+                  {teamMembers[0].role}
+                </p>
+                <p className="text-slate-300 text-sm sm:text-base leading-relaxed font-light">
+                  {teamMembers[0].bio}
+                </p>
+
+                <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-white/10">
+                  <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+                    <span className="material-symbols-outlined text-amber-400 text-lg mb-1">auto_stories</span>
+                    <h4 className="text-xs font-bold text-white">Sound Doctrine</h4>
+                    <p className="text-[11px] text-slate-300">Uncompromising biblical exposition</p>
+                  </div>
+                  <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+                    <span className="material-symbols-outlined text-amber-400 text-lg mb-1">diversity_3</span>
+                    <h4 className="text-xs font-bold text-white">Pastoral Shepherding</h4>
+                    <p className="text-[11px] text-slate-300">Caring for the flock &amp; ministers</p>
+                  </div>
+                  <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+                    <span className="material-symbols-outlined text-amber-400 text-lg mb-1">public</span>
+                    <h4 className="text-xs font-bold text-white">Regional Impact</h4>
+                    <p className="text-[11px] text-slate-300">Kitale &amp; Trans-Nzoia County</p>
+                  </div>
                 </div>
               </div>
             </div>
-          ))}
+          </div>
+        )}
+
+        {/* Resident Pastoral Council & Ministry Shepherds */}
+        <div className="space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h3 className="font-serif text-xl font-bold text-[#061324]">
+              Resident Pastoral Council &amp; Ministry Leaders
+            </h3>
+            <span className="text-xs text-[#735c00] font-semibold">AIC Nuru Kitale</span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {teamMembers.slice(1).map((leader) => (
+              <div
+                key={leader.id}
+                className="card-shadow-frame rounded-2xl overflow-hidden flex flex-col group bg-white border border-slate-200/80 hover:shadow-lg transition-all"
+              >
+                <div className="h-64 bg-[#061324] overflow-hidden relative">
+                  <img
+                    src={leader.photoUrl}
+                    alt={leader.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        'https://placehold.co/400x400/061324/ffffff?text=AIC+Leader';
+                    }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#061324]/80 via-transparent to-transparent"></div>
+                  <div className="absolute bottom-3 left-4 right-4">
+                    <span className="px-2.5 py-0.5 rounded bg-[#e5c158] text-[#061324] text-[10px] font-bold uppercase">
+                      {leader.role}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-6 flex-1 flex flex-col justify-between space-y-3">
+                  <div>
+                    <h4 className="font-serif text-lg font-bold text-[#061324]">{leader.name}</h4>
+                    <p className="text-xs text-[#735c00] font-semibold mt-0.5">{leader.role}</p>
+                    <p className="text-xs text-[#43474d] mt-2.5 leading-relaxed">{leader.bio}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>

@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useChurchData } from '../context/ChurchDataContext';
 
 export const ContactPage: React.FC = () => {
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
+
   const { siteSettings } = useChurchData();
   const [formType, setFormType] = useState<'prayer' | 'counseling' | 'general'>('prayer');
   const [name, setName] = useState('');
@@ -209,7 +213,7 @@ ${message.trim()}`;
                       <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.17c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 01-1.26-4.41c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 012.41 5.83c.02 4.54-3.68 8.26-8.22 8.26zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.34-.76-1.84c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.55c.12.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.41.51.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.18-.47-.3z"/>
                     </svg>
                   </span>
-                  <span>Submit to WhatsApp (+254 718 016 491)</span>
+                  <span>Submit to WhatsApp</span>
                 </button>
               </form>
             ) : (
@@ -336,16 +340,26 @@ ${message.trim()}`;
                 Located along the Eldoret-Kitale Highway near the Kitale Airstrip junction, easily accessible by public matatu or personal vehicle.
               </p>
 
-              <div className="w-full h-60 rounded-2xl overflow-hidden border border-[#cadcf2] shadow-inner relative">
+              <div className="w-full h-60 rounded-2xl overflow-hidden border border-[#cadcf2] shadow-inner relative group">
                 <iframe
                   title="AIC Nuru Kitale Location Map"
-                  src="https://maps.google.com/maps?q=Kitale,Kenya&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                  src="https://maps.google.com/maps?q=AIC+Nuru+Kitale,+Kenya&t=&z=15&ie=UTF8&iwloc=B&output=embed"
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
                   loading="lazy"
                   allowFullScreen
                 ></iframe>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=AIC+Nuru+Kitale+Kenya"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute top-2.5 right-2.5 bg-[#00162c]/90 hover:bg-[#00162c] text-white px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-md border border-[#c59331]/40 flex items-center gap-1 transition-all z-10"
+                >
+                  <span className="material-symbols-outlined text-xs text-[#c59331]">directions</span>
+                  <span>Navigate</span>
+                  <span className="material-symbols-outlined text-[10px]">open_in_new</span>
+                </a>
               </div>
 
               <div className="flex items-center justify-between text-xs pt-1">
@@ -354,12 +368,12 @@ ${message.trim()}`;
                   <span>Ample parking available</span>
                 </span>
                 <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteSettings.address)}`}
+                  href="https://www.google.com/maps/search/?api=1&query=AIC+Nuru+Kitale+Kenya"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#7d5800] font-bold hover:underline flex items-center gap-1"
                 >
-                  <span>Open in Maps</span>
+                  <span>Open AIC Nuru Kitale in Maps</span>
                   <span className="material-symbols-outlined text-xs">open_in_new</span>
                 </a>
               </div>
