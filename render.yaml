@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: aic-nuru-kitale-church
+    env: node
+    buildCommand: bun install --frozen-lockfile && bun run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
